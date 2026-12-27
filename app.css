@@ -247,3 +247,4 @@ main:not([data-view=mid]){z-index:2}#mode{width:calc(100% - 32px)}#mode button{m
 /* 数字だけを出す所は、ゴシック体の太字で濃く、中央か右にそろえる。表の中は対象にしない。
    ほかの情報と横に並ぶ所(レシピの重量など)は、見出しを左、数字を右にそろえる */
 .spec .n dd{text-align:end;font-variant-numeric:tabular-nums}.upr i{color:var(--ink);font-weight:700;font-size:16px}#tabs small{font-weight:700}
+@media(max-width:374px),(min-width:641px) and (max-width:1279px){#grp{display:grid;grid-template-columns:repeat(4,auto)}}

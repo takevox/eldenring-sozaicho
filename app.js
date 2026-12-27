@@ -6,7 +6,7 @@ const AFN=['標準','重厚','鋭利','上質','炎','炎術','雷','神聖','�
 // 独自に描いた簡易アイコン(24×24)
 const IC={"短剣":"M5 19l5-5M8 11l5 5M10 13l9-9 1-1-1 5-8 7","直剣":"M5 19l3-3M6 13l5 5M9 15L20 4M9 15l1 0","大剣":"M5 19l3-3M7 14l3 3M8 15L17 3l4 0 0 4L10 17","特大剣":"M5 19l3-3M7 14l3 3M8 15L17 3l4 0 0 4L10 17","刺剣":"M3 21l5-5M6 13l5 5M8 14L21 3 11 17","重刺剣":"M3 21l5-5M6 13l5 5M8 14L21 3 11 17","曲剣":"M3 21l4-4M6 15l3 3M7 16C13 12 18 8 21 3","大曲剣":"M3 21l4-4M6 15l3 3M7 16C13 12 18 8 21 3","刀":"M3 21l4-4M6 15l3 3M7 16C13 12 18 8 21 3","両刃剣":"M4 21L17 4M20 21L7 4M3 17l4 3M21 17l-4 3","斧":"M4 21L15 7M12 4c4-2 8 0 8 5l-5 1-4-4z","大斧":"M4 21L15 7M12 4c4-2 8 0 8 5l-5 1-4-4z","槌":"M4 21L13 10M10 5l8 7 3-4-8-6z","大槌":"M4 21L13 10M10 5l8 7 3-4-8-6z","フレイル":"M4 21L13 12M13 12c2-3 4-3 5-5M18 3a3.500 3.500 0 100 7 3.500 3.500 0 000-7","槍":"M3 21L17 7M15 5l6-2-2 6-4 0z","大槍":"M3 21l5-5M6 13l5 5M8 14L21 3 11 17","斧槍":"M3 21L18 6M18 6l3-3M16 4l4 4M6 5c2-2 5 0 4 2S6 10 5 8M5 8L3 10","鎌":"M6 21L14 5M14 5C9 2 4 5 3 11c4-4 8-4 11-6","鞭":"M4 21l5-6M9 15c-4-5 3-9 6-5s6 0 4-5c-1-2-4-2-5 0","拳":"M6 11V7h3V5h3v1h3v1h3v7l-3 6H8l-3-6zM9 7v4M12 6v5M15 7v4","格闘":"M6 11V7h3V5h3v1h3v1h3v7l-3 6H8l-3-6zM9 7v4M12 6v5M15 7v4","爪":"M5 20C4 13 5 8 8 3M11 20c-1-7 0-12 3-17M17 20c-1-6 0-10 3-14","獣爪":"M5 20C4 13 5 8 8 3M11 20c-1-7 0-12 3-17M17 20c-1-6 0-10 3-14","特大武器":"M4 21L13 10M10 5l8 7 3-4-8-6z","逆手剣":"M4 21L17 4M20 21L7 4M3 17l4 3M21 17l-4 3","調香瓶":"M9 3h6M10 3v5l-5 9c-1 2 0 4 2 4h10c2 0 3-2 2-4l-5-9V3M7 15h10","投擲剣":"M5 19l5-5M8 11l5 5M10 13l9-9 1-1-1 5-8 7","軽大剣":"M5 19l3-3M6 13l5 5M9 15L20 4M9 15l1 0","大刀":"M3 21l4-4M6 15l3 3M7 16C13 12 18 8 21 3","刺突盾":"M3 21l5-5M6 13l5 5M8 14l9-9 3 3-9 9M17 5l3-2 1 2-1 3","小弓":"M6 3c12 2 14 12 15 15M6 3l15 15M4 20L16 8M4 20v-4M4 20h4","弓":"M6 3c12 2 14 12 15 15M6 3l15 15M4 20L16 8M4 20v-4M4 20h4","大弓":"M6 3c12 2 14 12 15 15M6 3l15 15M4 20L16 8M4 20v-4M4 20h4","クロスボウ":"M3 12h15l3-2M6 12l-2 6h3l2-6M15 7v9","バリスタ":"M2 9h17v5H2zM19 10h3v3h-3M7 14l-2 6h4l1-6","杖":"M5 21L15 9M17 3l4 4-4 4-4-4z","聖印":"M12 3a9 9 0 100 18 9 9 0 000-18M12 6v12M8 9l4 3 4-3M8 15l4-3 4 3","松明":"M10 21l2-10M8 11h8l-1-2H9zM12 9c-4-3 0-4 0-7 3 2 4 5 0 7","小盾":"M12 4a8 8 0 100 16 8 8 0 000-16M12 9a3 3 0 100 6 3 3 0 000-6","中盾":"M5 4h14v8c0 5-4 7-7 9-3-2-7-4-7-9zM12 4v17","大盾":"M5 3h14v18H5zM5 9h14M12 3v18","頭防具":"M5 19v-8a7 7 0 0114 0v8h-4v-6H9v6z","胴防具":"M7 4l5 3 5-3 4 4-3 3v9H6v-9L3 8z","腕防具":"M8 3h8l1 9-2 8H9l-2-8zM7 12h10","脚防具":"M7 3h9v11l5 4v3H7z","タリスマン":"M12 2v4M12 6l6 6-6 9-6-9zM6 12h12","戦灰":"M12 3c5 5 7 8 7 11a7 7 0 01-14 0c0-3 2-6 7-11zM12 12c2 2 3 3 3 5a3 3 0 01-6 0c0-2 1-3 3-5","魔術":"M12 2l2.500 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z","祈祷":"M12 3v18M6 8h12M8 21h8M12 3c-3 3-3 5 0 5s3-2 0-5","遺灰":"M7 10h10l-1 10H8zM6 7h12v3H6zM12 2c-2 2-2 3 0 5 2-2 2-3 0-5","鍛石":"M4 16l4-10 8-2 5 9-6 7zM8 6l4 7 9 0M12 13l3 7","喪色の鍛石":"M4 16l4-10 8-2 5 9-6 7zM8 6l4 7 9 0M12 13l3 7","すずらん":"M12 21V10M12 13C6 13 4 9 4 5c5 0 8 3 8 8M12 11c0-4 3-7 8-7 0 5-3 8-8 8","製作の容器":"M9 3h6l-1 4c4 2 6 5 6 8 0 4-4 6-8 6s-8-2-8-6c0-3 2-6 6-8z","獣・生き物の素材":"M6 9a2.500 2.500 0 113-3l9 9a2.500 2.500 0 11-3 3z","植物・虫の素材":"M12 21V10M12 13C6 13 4 9 4 5c5 0 8 3 8 8M12 11c0-4 3-7 8-7 0 5-3 8-8 8","石・その他の素材":"M4 16l4-10 8-2 5 9-6 7zM8 6l4 7 9 0M12 13l3 7","矢":"M4 20L20 4M14 4h6v6M4 20l1-5M4 20l5-1","大矢":"M4 20L20 4M14 4h6v6M4 20l1-5M4 20l5-1","ボルト":"M4 20L20 4M14 4h6v6M4 20l1-5M4 20l5-1","大ボルト":"M4 20L20 4M14 4h6v6M4 20l1-5M4 20l5-1","薬・食べ物":"M9 3h6M10 3v5l-5 9c-1 2 0 4 2 4h10c2 0 3-2 2-4l-5-9V3M7 15h10","壺":"M9 3h6l-1 4c4 2 6 5 6 8 0 4-4 6-8 6s-8-2-8-6c0-3 2-6 6-8z","香薬":"M9 3h6M10 3v5l-5 9c-1 2 0 4 2 4h10c2 0 3-2 2-4l-5-9V3M7 15h10","投擲道具":"M5 19l5-5M8 11l5 5M10 13l9-9 1-1-1 5-8 7","特殊な攻撃道具":"M12 3a9 9 0 100 18 9 9 0 000-18M8 9c1-2 3-3 5-3","脂":"M9 3h6l-1 4c4 2 6 5 6 8 0 4-4 6-8 6s-8-2-8-6c0-3 2-6 6-8z","補助の道具":"M4 8h16v12H4zM4 8l3-4h10l3 4M12 8v12","マルチプレイの道具":"M6 11V7h3V5h3v1h3v1h3v7l-3 6H8l-3-6zM9 7v4M12 6v5M15 7v4","ルーン":"M12 4a8 8 0 100 16 8 8 0 000-16M8 12h8M12 8v8","大ルーン":"M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8M12 3v5M12 16v5","追憶":"M12 3a9 9 0 100 18 9 9 0 000-18M8 9c1-2 3-3 5-3","重要アイテム":"M12 3l2.700 5.900 6.300.700-4.700 4.300 1.300 6.300L12 17l-5.600 3.200 1.300-6.300L3 9.600l6.300-.700z","イベントの品":"M4 8h16v12H4zM4 8l3-4h10l3 4M12 8v12","鍵・割符":"M8 4a4 4 0 100 8 4 4 0 000-8M11 11l9 9M16 16l3-3M18 18l2-2","地図":"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14","鈴玉":"M12 3v3M12 6c-4 0-5 4-5 8l-2 3h14l-2-3c0-4-1-8-5-8M10 20h4","スクロール・祈祷書":"M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h12M9 8h6","製法書":"M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h12M9 8h6","手紙・文書":"M6 3h9l4 4v14H6zM9 11h7M9 15h7","結晶雫":"M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z","聖杯瓶の強化":"M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z","影の地の加護":"M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8M12 3v5M12 16v5"};
 // 種類の選択肢のまとまり。[記号, 名前, 色, 種類…]。ここにない種類は「その他」に出る
-const KG=[['w','近接武器','#a8502f','短剣 直剣 大剣 特大剣 刺剣 重刺剣 曲剣 大曲剣 刀 両刃剣 斧 大斧 槌 大槌 フレイル 槍 大槍 斧槍 鎌 鞭 拳 爪 特大武器 逆手剣 調香瓶 獣爪 投擲剣 軽大剣 大刀 刺突盾 格闘'],['b','弓・クロスボウ','#7d6842','小弓 弓 大弓 クロスボウ バリスタ'],['c','杖・聖印・松明','#5267b5','杖 聖印 松明'],['d','盾','#5d6f7d','小盾 中盾 大盾'],['a','防具','#7d57ad','頭防具 胴防具 腕防具 脚防具'],['o','タリスマン・戦灰','#2f7d7b','タリスマン 戦灰'],['s','術と遺灰','#3a72b8','魔術 祈祷 遺灰'],['u','強化の素材','#8a5a2c','鍛石 喪色の鍛石 すずらん 聖杯瓶の強化 影の地の加護'],['m','製作の素材','#3f7d4c','植物・虫の素材 獣・生き物の素材 石・その他の素材 製作の容器'],['i','使う道具','#66752f','薬・食べ物 壺 香薬 投擲道具 特殊な攻撃道具 脂 補助の道具 結晶雫 矢 大矢 ボルト 大ボルト ルーン 追憶 マルチプレイの道具'],['k','貴重品','#8a4a7a','重要アイテム 大ルーン 鍵・割符 イベントの品 製法書 スクロール・祈祷書 鈴玉 地図 手紙・文書']].map(([k,n,c,l])=>[k,n,l.split(' '),c]);
+const KG=[['w','近接武器','#a8502f','短剣 直剣 大剣 特大剣 刺剣 重刺剣 曲剣 大曲剣 刀 両刃剣 斧 大斧 槌 大槌 フレイル 槍 大槍 斧槍 鎌 鞭 拳 爪 特大武器 逆手剣 調香瓶 獣爪 投擲剣 軽大剣 大刀 刺突盾 格闘'],['b','弓・クロスボウ','#7d6842','小弓 弓 大弓 クロスボウ バリスタ'],['c','杖・聖印・松明','#5267b5','杖 聖印 松明'],['d','盾','#5d6f7d','小盾 中盾 大盾'],['a','防具','#7d57ad','頭防具 胴防具 腕防具 脚防具'],['o','タリスマン','#2f7d7b','タリスマン'],['h','戦灰','#2f7d7b','戦灰'],['s','術と遺灰','#3a72b8','魔術 祈祷 遺灰'],['u','強化の素材','#8a5a2c','鍛石 喪色の鍛石 すずらん 聖杯瓶の強化 影の地の加護'],['m','製作の素材','#3f7d4c','植物・虫の素材 獣・生き物の素材 石・その他の素材 製作の容器'],['i','使う道具','#66752f','薬・食べ物 壺 香薬 投擲道具 特殊な攻撃道具 脂 補助の道具 結晶雫 矢 大矢 ボルト 大ボルト ルーン 追憶 マルチプレイの道具'],['k','貴重品','#8a4a7a','重要アイテム 大ルーン 鍵・割符 イベントの品 製法書 スクロール・祈祷書 鈴玉 地図 手紙・文書']].map(([k,n,c,l])=>[k,n,l.split(' '),c]);
 const KC={};KG.forEach(g=>g[2].forEach(k=>KC[k]=g[3]));
 const icon=d=>`<span class="ic" style="--c:${KC[d.k]||'#66716f'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[d.k]||'M12 3l9 9-9 9-9-9z'}"/></svg></span>`;
 const VER=document.currentScript?.src.match(/\?v=\w+/)?.[0]||''; // stamp.py が付ける版の印
@@ -70,10 +70,10 @@ const wiki=t=>'https://eldenring.wiki.gg/wiki/'+encodeURIComponent(t.replaceAll(
 const inK=d=>!F.kind||(F.kind[0]=='*'?(F.kind=='*z'?!KG.some(g=>g[2].includes(d.k)):KG.find(g=>g[0]==F.kind[1])?.[2].includes(d.k)):d.k==F.kind);
 const kindName=v=>v[0]=='*'?KG.find(g=>g[0]==v[1])?.[1]||'その他':v;
 let KO=new Set; // 開いているカテゴリ
-const GN={m:'素材',i:'アイテム',e:'装備',a:'術',t:'追跡中',s:'お気に入り'};
+const GN={m:'素材',i:'アイテム',e:'装備',h:'戦灰',a:'術',t:'追跡中',s:'お気に入り'};
 // 種類は、上の分類の中を細かく分けるもの。分類を選んだ時だけ、そのすぐ下に出す。カテゴリを選ぶとその中の種類すべて、下の段を選ぶとその種類だけになる
 function kindTree(){
-  $('#kindr').hidden=!F.g;$('#kindl').textContent=(GN[F.g]||'')+'の種類';if(!F.g)$('#kindp').hidden=true;
+  $('#kindr').hidden=!F.g||F.g=='h';$('#kindl').textContent=(GN[F.g]||'')+'の種類';if($('#kindr').hidden)$('#kindp').hidden=true;
   const c={};D.forEach(d=>{if(!F.g||inG(d))c[d.k]=(c[d.k]||0)+1});
   const known=new Set(KG.flatMap(g=>g[2])),rest=Object.keys(c).filter(k=>!known.has(k)),n=x=>x.toLocaleString();
   const T=[...KG,...(rest.length?[['z','その他',rest]]:[])].map(([k,t,l])=>[k,t,l.filter(x=>c[x])]).filter(g=>g[2].length);
@@ -81,7 +81,7 @@ function kindTree(){
   $('#kindb').innerHTML=`<span>${F.kind?esc(kindName(F.kind)):'すべて'}</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   const it=(v,t,q,cl)=>`<button class="${cl}" data-kind="${esc(v)}" aria-pressed="${F.kind==v}"><span>${esc(t)}</span><small>${n(q)}</small></button>`;
   const at=document.activeElement?.closest?.('#kindp')&&document.activeElement.dataset,y=$('#kindp').scrollTop;
-  $('#kindp').innerHTML=`<div class="kr">${it('','すべて',Object.values(c).reduce((a,b)=>a+b,0),'ka')}</div>`+(T.length==1?T[0][2].map(x=>`<div class="kr">${it(x,x,c[x],'ka')}</div>`).join(''):T.map(([k,t,l])=>{const o=KO.has(k);
+  $('#kindp').innerHTML=`<div class="kr">${it('','すべて',Object.values(c).reduce((a,b)=>a+b,0),'ka')}</div>`+(T.length==1&&T[0][2].length>1?T[0][2].map(x=>`<div class="kr">${it(x,x,c[x],'ka')}</div>`).join(''):T.map(([k,t,l])=>{if(l.length==1&&l[0]==t)return`<div class="kr">${it(t,t,c[t],'ka kc')}</div>`;const o=KO.has(k);
     return`<div class="kr"><button class="kx" data-kx="${k}" aria-expanded="${o}" aria-label="${t}の種類を${o?'閉じる':'開く'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>${it('*'+k,t,l.reduce((s,x)=>s+c[x],0),'kc')}</div>${o?`<div class="kl" role="group" aria-label="${t}">${l.map(x=>it(x,x,c[x],'kk')).join('')}</div>`:''}`}).join(''));
   $('#kindp').scrollTop=y;
   if(at)(at.kx!=null?$(`#kindp [data-kx="${at.kx}"]`):[...$$('#kindp [data-kind]')].find(b=>b.dataset.kind==at.kind))?.focus({preventScroll:true});
@@ -93,7 +93,9 @@ function kindOpen(o,back){
   if(o){const b=$('#kindp [data-kind][aria-pressed=true]');b?.focus({preventScroll:true});b?.scrollIntoView({block:'nearest'})}else if(back)$('#kindb').focus();
 }
 /* 一覧 */
-const inG=d=>F.g=='t'?seen(d.id):F.g=='s'?isF(d.id):d.g==F.g;
+// 戦灰は装備から分けて、1つの分類にする
+const gOf=d=>d.k=='戦灰'?'h':d.g;
+const inG=d=>F.g=='t'?seen(d.id):F.g=='s'?isF(d.id):gOf(d)==F.g;
 let MQ=new Map; // 必要素材の名前で見つかった項目 → 当てはまった素材
 function filter(){
   const q=norm(F.q);MQ=new Map;if(q&&F.qm)for(const i in USE)if(I[i].z.includes(q))USE[i].forEach(u=>MQ.has(u)||MQ.set(u,i));
@@ -124,12 +126,12 @@ function rows(){
   $('#pad').innerHTML=shown.slice(a,a+n).map((d,i)=>`<div class="row" style="top:${(a+i)*52}px" aria-current="${d==cur}"><button class="rowb" data-go="${d.id}">${icon(d)}<span><b>${isF(d.id)?'<i class="fm" title="お気に入り">★</i>':''}${esc(d.n)}</b><small>${gb(d)}${esc(d.k)}${MQ.has(d.id)&&!(F.qn&&d.z.includes(norm(F.q)))?'・素材: '+esc(I[MQ.get(d.id)].n):''}${F.g=='t'&&AT.has(d.id)?'・'+esc(why(d.id)):''}</small></span><em>${esc(side(d))}</em></button>${F.g=='s'?`<button class="eye star" data-fv="${d.id}" aria-pressed="true" aria-label="${esc(d.n)}をお気に入りから外す">${STAR}</button>`:`<button class="eye" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} title="${esc(!isT(d.id)&&AT.has(d.id)?'追跡中の項目に使う素材: '+why(d.id):'')}" aria-label="${esc(d.n)}を${isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(素材として追跡中)':'追跡リストに入れる'}">${EYE}</button>`}</div>`).join('')||(`<p>${F.g=='s'&&!fl().length?'お気に入りはまだありません。項目を開いて、名前の横の星を押すと、ここに並びます。':F.g=='t'&&!tl().length?'追跡リストは空です。項目を開いて、名前の横の目のアイコンを押すと、ここに並びます。':'条件に合う項目がありません。'}</p>`+(F.g=='t'&&!tl().length||F.g=='s'&&!fl().length||!$('#chips button')?'':'<button id="clear2">条件をすべて解除</button>'));if(!shown.length)$('#pad').innerHTML=`<div class="none">${$('#pad').innerHTML}</div>`;
 }
 function controls(){
-  if(F.kind&&!F.g)F.g=D.find(inK)?.g||''; // 以前に保存した、分類なしの種類だけの条件
+  if(F.kind&&(!F.g||F.g=='e'&&F.kind=='戦灰')){const d=D.find(inK);F.g=d?gOf(d):''}if(F.g=='h')F.kind=''; // 以前に保存した、分類なしの種類だけの条件
   $$('#grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==F.g));$('#favbtn').setAttribute('aria-pressed',F.g=='s');
   kindTree();
   ['dl','reg','skill','elem','sc','sort','q'].forEach(i=>$('#'+i).value=F[i]);
   ['qn','qm'].forEach(i=>$('#'+i).setAttribute('aria-pressed',F[i]));$('#q').placeholder=[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・')+'で検索';
-  $$('[data-eq]').forEach(x=>x.hidden=F.g=='m'||F.g=='i'||F.g=='a'&&x.dataset.eq!='s');{const l=DIR[F.sort]||['小さい順','大きい順'];$('#dir').textContent=l[+F.desc];$('#dir').setAttribute('aria-label',`並び順: ${l[+F.desc]}。押すと${l[+!F.desc]}`)}
+  $$('[data-eq]').forEach(x=>x.hidden=F.g=='m'||F.g=='i'||F.g=='h'&&!x.querySelector('#skill')||F.g=='a'&&x.dataset.eq!='s');{const l=DIR[F.sort]||['小さい順','大きい順'];$('#dir').textContent=l[+F.desc];$('#dir').setAttribute('aria-label',`並び順: ${l[+F.desc]}。押すと${l[+!F.desc]}`)}
 }
 const refresh=()=>{controls();filter();save()};
 
@@ -226,7 +228,7 @@ function term(b){
 function effect(d){
   let h='';const wk=d.w===0?'':`<a href="${wiki(d.w||d.e)}" target="_blank" rel="noopener">英語のwikiで見る</a>`;
   if(d.fx)h+=sec(d.g=='e'?'特別な効果':'効果',fc('',`<p>${esc(d.fx).replaceAll('\n','<br>')}</p>`,wk)+nt(`内容を短くまとめた独自の要約です。${wk?'くわしい内容は、リンク先で確認してください。':''}`));
-  if(d.sk)h+=sec('戦技',d.sk.map(s=>{const g=d.k!='戦灰'&&D.find(x=>x.k=='戦灰'&&x.sk?.[0][0]==s[0]),n=D.filter(x=>x!=d&&x.k!='戦灰'&&x.sk?.some(y=>y[0]==s[0])).length;return fc(esc(SK[s[0]].n),kv([['消費FP',d.fp!=null?fpT(d.fp):null]])+`<p>${g?`${esc(g.n)}があれば、ほかの武器にも付けられます。`:d.k=='戦灰'?'武器に付けると使えるようになります。':'この武器で使える戦技です。'}</p>`,(g?`<button data-go="${g.id}">この戦技の戦灰を見る</button>`:'')+(n?`<button data-sk="${s[0]}">この戦技を使える装備を探す</button>`:''))}).join(''));
+  if(d.sk)h+=sec('戦技',d.sk.map(s=>{const g=d.k!='戦灰'&&D.find(x=>x.k=='戦灰'&&x.sk?.[0][0]==s[0]),n=D.filter(x=>x!=d&&x.k!='戦灰'&&x.sk?.some(y=>y[0]==s[0])).length;return fc(esc(SK[s[0]].n),kv([['消費FP',d.fp!=null?fpT(d.fp):null]])+`<p>${g?`${esc(g.n)}があれば、ほかの武器にも付けられます。`:d.k=='戦灰'?'武器に付けると使えるようになります。':n?'戦灰はありません。この戦技が付いた武器を手に入れると使えます。':'戦灰はありません。この武器だけの戦技です。'}</p>`,(g?`<button data-go="${g.id}">この戦技の戦灰を見る</button><button data-src="${g.id}">戦灰の入手先を見る</button>`:'')+(n?`<button data-sk="${s[0]}">この戦技を使える装備を探す</button>`:''))}).join(''));
   if(d.el)h+=sec('属性と状態異常',d.el.map(e=>fc(STAT.includes(e[0])?e[0]:e[0]+'属性',(STAT.includes(e[0])&&e[1]?kv([['蓄積値',e[1]]]):'')+`<p>${ELT[e[0]]||''}</p>`)).join(''));
   if(d.af)h+=sec('変質',fc('戦灰による変質','<p>戦灰を付けると、属性と能力補正を変えられます。</p>','<button data-tab="perf">変質した時の数値を見る</button>'));
   return h||nt(d.g=='e'?'特別な効果はありません。':`使用効果のデータはありません。${USE[d.id]?`${USE[d.id].length}件のレシピで使います。`:''}`);
@@ -455,7 +457,8 @@ document.addEventListener('click',e=>{
   else if('tmap'in s)openMap(ctxTrack(),null,+s.tmap);
   else if('tq'in s){tq+=10;track()}
   else if(s.go){go(s.go);view('mid')}
-  else if('g'in s){F.g=s.g;F.kind='';if('mia'.includes(s.g||'-')){F.skill='';F.elem='';if(s.g!='a')F.sc=''}refresh()}
+  else if(s.src){go(s.src);const t=targets();tab=['l','q','m'].find(k=>t.some(i=>SRC[i]?.[k]?.length))||'l';info();save();view('info')}
+  else if('g'in s){F.g=s.g;F.kind='';if('miah'.includes(s.g||'-')){if(s.g!='h')F.skill='';F.elem='';if(s.g!='a')F.sc=''}refresh()}
   else if(s.rm){const k=s.rm;if(k.startsWith('m:'))F.mats=F.mats.filter(m=>m!=k.slice(2));else{F[k]='';if(k=='g')F.kind=''}refresh();($('#chips button')||$('#flt summary')).focus()}
   else if(s.mat){if(!F.mats.includes(s.mat))F.mats.push(s.mat);F.g='';F.kind='';F.q='';refresh();view('list')}
   else if(b.id=='qn'||b.id=='qm'){const o=b.id=='qn'?'qm':'qn';F[b.id]=!F[b.id];if(!F[b.id])F[o]=true;refresh()} // 両方OFFだと何も探せないので、もう一方をONにする
@@ -497,7 +500,7 @@ document.addEventListener('keydown',e=>{
     if(e.key=='Escape'){e.stopPropagation();return kindOpen(false,true)}
     const L=[...$$('#kindp [data-kind]')],a=document.activeElement,i=L.indexOf(a);
     if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();return L[Math.max(0,Math.min(L.length-1,i+(e.key=='ArrowDown'?1:-1)))].focus()}
-    if((e.key=='ArrowRight'||e.key=='ArrowLeft')&&a.matches('.kc')){e.preventDefault();const k=a.dataset.kind[1];e.key=='ArrowRight'?KO.add(k):KO.delete(k);return kindTree()}
+    if((e.key=='ArrowRight'||e.key=='ArrowLeft')&&a.matches('.kc:not(.ka)')){e.preventDefault();const k=a.dataset.kind[1];e.key=='ArrowRight'?KO.add(k):KO.delete(k);return kindTree()}
   }
   if(e.target.closest?.('#tabs')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const i=TABS.findIndex(t=>t[0]==tab);tab=TABS[(i+(e.key=='ArrowRight'?1:4))%5][0];info();save();$('#tabs [aria-selected=true]').focus()}
   if(e.key=='Escape'){if(phone.matches&&!$('#gl').matches(':popover-open')&&!$('#src').open&&!$('#rl').open&&!$('#lk').open&&$('main').dataset.view!='mid')view('mid')}if(e.target.closest?.('#rows')&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();const i=rowOf(cur)+(e.key=='ArrowDown'?1:-1),d=shown[i];if(d){go(d.id);const b=$('#rows');if(i*52<b.scrollTop)b.scrollTop=i*52;if((i+1)*52>b.scrollTop+b.clientHeight)b.scrollTop=(i+1)*52-b.clientHeight;$('#rows').focus()}}});
