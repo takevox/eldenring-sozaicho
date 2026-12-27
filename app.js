@@ -9,6 +9,7 @@ const IC={"短剣":"M5 19l5-5M8 11l5 5M10 13l9-9 1-1-1 5-8 7","直剣":"M5 19l3-
 const KG=[['w','近接武器','#a8502f','短剣 直剣 大剣 特大剣 刺剣 重刺剣 曲剣 大曲剣 刀 両刃剣 斧 大斧 槌 大槌 フレイル 槍 大槍 斧槍 鎌 鞭 拳 爪 特大武器 逆手剣 調香瓶 獣爪 投擲剣 軽大剣 大刀 刺突盾 格闘'],['b','弓・クロスボウ','#7d6842','小弓 弓 大弓 クロスボウ バリスタ'],['c','杖・聖印・松明','#5267b5','杖 聖印 松明'],['d','盾','#5d6f7d','小盾 中盾 大盾'],['a','防具','#7d57ad','頭防具 胴防具 腕防具 脚防具'],['o','タリスマン・戦灰','#2f7d7b','タリスマン 戦灰'],['s','術と遺灰','#3a72b8','魔術 祈祷 遺灰'],['u','強化の素材','#8a5a2c','鍛石 喪色の鍛石 すずらん 聖杯瓶の強化 影の地の加護'],['m','製作の素材','#3f7d4c','植物・虫の素材 獣・生き物の素材 石・その他の素材 製作の容器'],['i','使う道具','#66752f','薬・食べ物 壺 香薬 投擲道具 特殊な攻撃道具 脂 補助の道具 結晶雫 矢 大矢 ボルト 大ボルト ルーン 追憶 マルチプレイの道具'],['k','貴重品','#8a4a7a','重要アイテム 大ルーン 鍵・割符 イベントの品 製法書 スクロール・祈祷書 鈴玉 地図 手紙・文書']].map(([k,n,c,l])=>[k,n,l.split(' '),c]);
 const KC={};KG.forEach(g=>g[2].forEach(k=>KC[k]=g[3]));
 const icon=d=>`<span class="ic" style="--c:${KC[d.k]||'#66716f'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[d.k]||'M12 3l9 9-9 9-9-9z'}"/></svg></span>`;
+const VER=document.currentScript?.src.match(/\?v=\w+/)?.[0]||''; // stamp.py が付ける版の印
 let D,I={},SRC={},SK,MO,QU,FI,REG,PT,ND,USE={},shown=[],cur=null,rec=0,LV={},useK='',useN=40,tab='perf';
 let mp={r:0,p:-1,ctx:null}; // r=地域, p=場所, ctx=色分けの元
 const F={q:'',qn:true,qm:false,g:'',kind:'',reg:'',mats:[],skill:'',elem:'',sc:'',dl:'',sort:'id',desc:false};
@@ -176,34 +177,38 @@ function wire(){
 }
 
 /* 情報 */
-const kv=a=>`<table><tbody>${a.filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</tbody></table>`;
+const kv=a=>(a=a.filter(x=>x[1]!=null&&x[1]!=='')).length?`<table><tbody>${a.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</tbody></table>`:'';
 const grid=(h,R)=>`<table class="gt"><thead><tr><th></th>${h.map(x=>`<th class="num">${x}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><th>${r[0]}</th>${r[1].map(x=>`<td class="num">${x===0||x==='-'||x==null?'<span class="mut">–</span>':x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+// 詳細のカード。tiles は見出しと大きな数値の組、pc は見出しと中身、sec は見出しの線、fc は名前・中身・下のアクション
+const tiles=a=>`<dl class="tiles">${a.filter(x=>x).map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const pc=(t,b)=>b?`<section class="pc"><h3>${t}</h3><div>${b}</div></section>`:'';
+const sec=(t,b)=>`<section class="fsec"><h3 class="ln">${t}</h3>${b}</section>`;
+const fc=(t,b,act='')=>`<article class="pc">${t?`<h4>${t}</h4>`:''}<div>${b}</div>${act?`<div class="pa">${act}</div>`:''}</article>`;
 function perf(d){
   let h='';const money=x=>x?x.toLocaleString()+' ルーン':null,s5=STN.map(x=>x[0]);
   if(d.s1!=null){
     const t=ATN.map((n,i)=>[n,i]).filter(([,i])=>d.a0[i]||d.a1[i]);
-    h=`<div class="big"><div><b>${d.at}</b>攻撃力(${d.mx?'＋'+d.mx:'強化なし'})</div>${d.mx?`<div><b>${d.a0.reduce((a,b)=>a+b,0)}</b>強化前</div>`:''}<div><b>${wt(d.wt??0)}</b>重量</div></div><p class="mut">能力値による上乗せを含まない、基礎の値です。</p>`
-    +(t.length?`<h3>攻撃力の内訳</h3>`+grid(t.map(x=>x[0]),d.mx?[['強化前',t.map(x=>d.a0[x[1]])],['＋'+d.mx,t.map(x=>d.a1[x[1]])]]:[['攻撃力',t.map(x=>d.a1[x[1]])]]):'')
-    +'<h3>能力値</h3>'+grid(s5,[['必要',d.rq],...(d.mx?[['補正(強化前)',[...d.s0]],['補正(＋'+d.mx+')',[...d.s1]]]:[['補正',[...d.s1]]])])
-    +kv([['状態異常',d.el?.filter(e=>STAT.includes(e[0])).map(e=>`${e[0]} ${e[1]}`).join('、')],['致命',d.cr],['戦技',d.sk?.map(s=>esc(SK[s[0]].n)).join('、')],['戦技の消費FP',d.sk&&d.fp!=null?fpT(d.fp):null],['売値',money(d.sell)]]);
-    if(d.gd)h+='<h3>ガード時のカット率(強化前)</h3>'+grid(ATN,[['カット率',d.gd.slice(0,5).map(x=>Math.round(x))]])+kv([['ガード強度',d.gd[5]]]);
-    if(d.af)h+=`<h3>戦灰で変質した時(＋25)</h3><table class="gt"><thead><tr><th>変質</th><th class="num">攻撃</th>${s5.map(x=>`<th class="num">${x}</th>`).join('')}</tr></thead><tbody>${d.af.map(([k,a,s,z])=>`<tr><th>${AFN[k]}${z.length?`<br><span class="mut">${z.map(e=>e.join('')).join(' ')}</span>`:''}</th><td class="num">${a}</td>${[...s].map(x=>`<td class="num">${x=='-'?'<span class="mut">–</span>':x}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
-  else if(d.ng){h=`<div class="big"><div><b>${d.po??0}</b>強靭度</div><div><b>${d.ng[0]}%</b>物理カット</div><div><b>${wt(d.wt??0)}</b>重量</div></div><h3>カット率(%)</h3>`+kv(['標準','打撃','斬撃','刺突','魔力','炎','雷','聖'].map((n,i)=>[n,d.ng[i]]))+(d.rs?'<h3>耐性</h3>'+kv([['免疫(毒・腐敗)',d.rs[0]],['頑健(出血・冷気)',d.rs[1]],['正気(睡眠・発狂)',d.rs[2]],['抗死(死)',d.rs[3]]]):'')+kv([['売値',money(d.sell)]]);
-    const se=D.filter(x=>x!=d&&x.ng&&x.se===d.se);if(se.length)h+='<h3>同じ一式の防具</h3><p>'+se.map(x=>link(x.id)).join('、')+'</p>'}
-  else if(d.k=='戦灰')h=kv([['戦技',d.sk?.map(s=>esc(SK[s[0]].n)).join('、')],['消費FP',d.fp!=null?fpT(d.fp):null],['付けられる変質',d.aa],['付けられる武器',esc(d.us)]]);
-  else if(d.g=='a')h=d.k=='遺灰'?kv([['消費FP',d.fp],['消費HP',d.hp],['強化','＋10まで']]):`<div class="big"><div><b>${fp0(d)??'—'}</b>消費FP</div><div><b>${d.slo??'—'}</b>記憶スロット</div></div>`+'<h3>必要な能力値</h3>'+grid(STN.slice(2),[['必要',d.rq.slice(2)]])+kv([['消費FP',/\(/.test(d.fp)?esc(d.fp)+'(かっこ内は、ためた時や続けた時)':null],['消費スタミナ',d.sta],['売値',money(d.sell)]]);
-  else h=kv([['重量',d.wt!=null?wt(d.wt):null],['攻撃力',d.a0?d.a0.map((x,i)=>x?ATN[i]+' '+x:'').filter(Boolean).join('、'):null],['所持できる数',d.carry],['保管できる数',d.store],['買値',money(d.buy)],['売値',money(d.sell)],['種類',esc(d.k)]]);
+    h=tiles([d.mx&&['攻撃力<br>強化前',d.a0.reduce((a,b)=>a+b,0)],[`攻撃力<br>${d.mx?'＋'+d.mx:'強化なし'}`,d.at],['重量',wt(d.wt??0)]])+`<p class="mut">能力値による上乗せを含まない、基礎の値です。</p>`
+    +(t.length?pc('攻撃力の内訳',grid(t.map(x=>x[0]),d.mx?[['強化前',t.map(x=>d.a0[x[1]])],['＋'+d.mx,t.map(x=>d.a1[x[1]])]]:[['攻撃力',t.map(x=>d.a1[x[1]])]])):'')
+    +pc('能力値',grid(s5,[['必要',d.rq],...(d.mx?[['補正(強化前)',[...d.s0]],['補正(＋'+d.mx+')',[...d.s1]]]:[['補正',[...d.s1]]])]))
+    +pc('そのほか',kv([['状態異常',d.el?.filter(e=>STAT.includes(e[0])).map(e=>`${e[0]} ${e[1]}`).join('、')],['致命',d.cr],['戦技',d.sk?.map(s=>esc(SK[s[0]].n)).join('、')],['戦技の消費FP',d.sk&&d.fp!=null?fpT(d.fp):null],['売値',money(d.sell)]]));
+    if(d.gd)h+=pc('ガード時のカット率(強化前)',grid(ATN,[['カット率',d.gd.slice(0,5).map(x=>Math.round(x))]])+kv([['ガード強度',d.gd[5]]]));
+    if(d.af)h+=pc('戦灰で変質した時(＋25)',`<table class="gt"><thead><tr><th>変質</th><th class="num">攻撃</th>${s5.map(x=>`<th class="num">${x}</th>`).join('')}</tr></thead><tbody>${d.af.map(([k,a,s,z])=>`<tr><th>${AFN[k]}${z.length?`<br><span class="mut">${z.map(e=>e.join('')).join(' ')}</span>`:''}</th><td class="num">${a}</td>${[...s].map(x=>`<td class="num">${x=='-'?'<span class="mut">–</span>':x}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
+  else if(d.ng){h=tiles([['強靭度',d.po??0],['物理カット',d.ng[0]+'%'],['重量',wt(d.wt??0)]])+pc('カット率(%)',kv(['標準','打撃','斬撃','刺突','魔力','炎','雷','聖'].map((n,i)=>[n,d.ng[i]])))+(d.rs?pc('耐性',kv([['免疫(毒・腐敗)',d.rs[0]],['頑健(出血・冷気)',d.rs[1]],['正気(睡眠・発狂)',d.rs[2]],['抗死(死)',d.rs[3]]])):'')+pc('そのほか',kv([['売値',money(d.sell)]]));
+    const se=D.filter(x=>x!=d&&x.ng&&x.se===d.se);if(se.length)h+=pc('同じ一式の防具','<p>'+se.map(x=>link(x.id)).join('、')+'</p>')}
+  else if(d.k=='戦灰')h=pc('戦灰の情報',kv([['戦技',d.sk?.map(s=>esc(SK[s[0]].n)).join('、')],['消費FP',d.fp!=null?fpT(d.fp):null],['付けられる変質',d.aa],['付けられる武器',esc(d.us)]]));
+  else if(d.g=='a')h=d.k=='遺灰'?tiles([d.fp!=null&&['消費FP',d.fp],d.hp!=null&&['消費HP',d.hp],['強化の上限','＋10']]):tiles([['消費FP',fp0(d)??'—'],['記憶スロット',d.slo??'—']])+pc('必要な能力値',grid(STN.slice(2),[['必要',d.rq.slice(2)]]))+pc('そのほか',kv([['消費FP',/\(/.test(d.fp)?esc(d.fp)+'(かっこ内は、ためた時や続けた時)':null],['消費スタミナ',d.sta],['売値',money(d.sell)]]));
+  else h=pc('基本の情報',kv([['重量',d.wt!=null?wt(d.wt):null],['攻撃力',d.a0?d.a0.map((x,i)=>x?ATN[i]+' '+x:'').filter(Boolean).join('、'):null],['所持できる数',d.carry],['保管できる数',d.store],['買値',money(d.buy)],['売値',money(d.sell)],['種類',esc(d.k)]]));
   return h+`<p class="mut">${LANG=='en'?'日本語名: '+esc(d.j):'英語名: '+esc(d.e)}</p>`;
 }
 const ELT={'魔力':'魔力の攻撃力が加わります。','炎':'炎の攻撃力が加わります。','雷':'雷の攻撃力が加わります。','聖':'聖の攻撃力が加わります。','毒':'たまると、しばらくHPが減り続けます。','腐敗':'たまると、毒より強くHPが減り続けます。','出血':'たまると、最大HPに応じた大きなダメージを与えます。','冷気':'たまるとダメージを与え、しばらく受けるダメージを増やします。','睡眠':'たまると眠らせます。','発狂':'たまると、褪せ人や人の姿の敵にHPとFPのダメージを与えます。','死':'たまると、褪せ人や人の姿の敵を即死させます。'};
 function effect(d){
-  let h='';
-  if(d.fx)h+=`<h3>${d.g=='e'?'特別な効果':'効果'}</h3><p>${esc(d.fx).replaceAll('\n','<br>')}</p>`;
-  if(d.sk)h+='<h3>戦技</h3>'+d.sk.map(s=>{const g=d.k!='戦灰'&&D.find(x=>x.k=='戦灰'&&x.sk?.[0][0]==s[0]),n=D.filter(x=>x!=d&&x.k!='戦灰'&&x.sk?.some(y=>y[0]==s[0])).length;return`<p><b>${esc(SK[s[0]].n)}</b>${d.fp!=null&&fpT(d.fp)!='なし'?` <span class="tag">消費FP ${fpT(d.fp)}</span>`:''}<br>${g?`${link(g.id)}があれば、ほかの武器にも付けられます。`:d.k=='戦灰'?'武器に付けると使えるようになります。':'この武器で使える戦技です。'}<br>${n?`<button class="lk mut" data-sk="${s[0]}">この戦技を使える装備を探す</button>`:''}</p>`}).join('');
-  if(d.el)h+=`<h3>属性と状態異常</h3><p>${d.el.map(e=>`<b>${e[0]}</b> ${ELT[e[0]]||''}`).join('<br>')}</p>`;
-  if(d.af)h+='<h3>変質</h3><p>戦灰を付けると、属性と能力補正を変えられます。数値は「性能」にあります。</p>';
-  if(!h)h=d.g=='e'?'<p>特別な効果はありません。</p>':`<p>使用効果のデータはありません。${USE[d.id]?`${USE[d.id].length}件のレシピで使います。`:''}</p>`;
-  return h+(d.fx?more(d,'効果の説明は、内容を短くまとめた独自の要約です。','この項目を英語のwikiで見る'):'');
+  let h='';const wk=d.w===0?'':`<a href="${wiki(d.w||d.e)}" target="_blank" rel="noopener">英語のwikiで見る</a>`;
+  if(d.fx)h+=sec(d.g=='e'?'特別な効果':'効果',fc('',`<p>${esc(d.fx).replaceAll('\n','<br>')}</p><p class="mut">内容を短くまとめた独自の要約です。${wk?'くわしい内容は、リンク先で確認してください。':''}</p>`,wk));
+  if(d.sk)h+=sec('戦技',d.sk.map(s=>{const g=d.k!='戦灰'&&D.find(x=>x.k=='戦灰'&&x.sk?.[0][0]==s[0]),n=D.filter(x=>x!=d&&x.k!='戦灰'&&x.sk?.some(y=>y[0]==s[0])).length;return fc(esc(SK[s[0]].n),kv([['消費FP',d.fp!=null?fpT(d.fp):null]])+`<p>${g?`${esc(g.n)}があれば、ほかの武器にも付けられます。`:d.k=='戦灰'?'武器に付けると使えるようになります。':'この武器で使える戦技です。'}</p>`,(g?`<button data-go="${g.id}">この戦技の戦灰を見る</button>`:'')+(n?`<button data-sk="${s[0]}">この戦技を使える装備を探す</button>`:''))}).join(''));
+  if(d.el)h+=sec('属性と状態異常',d.el.map(e=>fc(e[0],(STAT.includes(e[0])&&e[1]?kv([['蓄積値',e[1]]]):'')+`<p>${ELT[e[0]]||''}</p>`)).join(''));
+  if(d.af)h+=sec('変質',fc('戦灰による変質','<p>戦灰を付けると、属性と能力補正を変えられます。</p>','<button data-tab="perf">変質した時の数値を見る</button>'));
+  return h||fc('',d.g=='e'?'<p>特別な効果はありません。</p>':`<p>使用効果のデータはありません。${USE[d.id]?`${USE[d.id].length}件のレシピで使います。`:''}</p>`);
 }
 const pct=p=>p!=null?p+'%':'<span class="mut">率不明</span>',pbar=p=>`<div class="bar"><i style="width:${p||0}%"></i></div>`;
 // 自分の入手先に加えて、交換に使う追憶や、仕立て直す前の防具の入手先も見せる
@@ -486,7 +491,7 @@ gmq.addEventListener('change',()=>{$('#games').hidePopover();gameUI()});
 async function load(){
   $('#game').setAttribute('aria-busy','true');
   try{
-    const x=await Promise.all(['items','sources','skills','monsters','shops','fields'].map(async f=>{const r=await fetch('data/'+f+'.json');if(!r.ok)throw Error(f+' '+r.status);return r.json()}));
+    const x=await Promise.all(['items','sources','skills','monsters','shops','fields'].map(async f=>{const r=await fetch('data/'+f+'.json'+VER);if(!r.ok)throw Error(f+' '+r.status);return r.json()}));
     let s,f;[D,s,SK,MO,QU,f]=x;REG=f.r;PT=f.t;ND=f.nd;FI=f.p;s.forEach(x=>SRC[x.id]=x);
     D.forEach((d,i)=>{I[d.id]=d;d.i=i;if(d.g=='s')d.g='a';d.z=norm(d.n+'|'+d.e);if(d.g=='a'&&d.rq){const m=Math.max(...d.rq);if(m)d.mc=d.rq.indexOf(m)}
       new Set((d.R||[]).flatMap(r=>[...r.m.map(m=>m[0]),r.b,r.v].filter(Boolean))).forEach(m=>(USE[m]??=[]).push(d.id))});
