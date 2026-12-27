@@ -70,8 +70,10 @@ const wiki=t=>'https://eldenring.wiki.gg/wiki/'+encodeURIComponent(t.replaceAll(
 const inK=d=>!F.kind||(F.kind[0]=='*'?(F.kind=='*z'?!KG.some(g=>g[2].includes(d.k)):KG.find(g=>g[0]==F.kind[1])?.[2].includes(d.k)):d.k==F.kind);
 const kindName=v=>v[0]=='*'?KG.find(g=>g[0]==v[1])?.[1]||'その他':v;
 let KO=new Set; // 開いているカテゴリ
-// 種類のツリー。カテゴリを選ぶとその中の種類すべて、下の段を選ぶとその種類だけになる
+const GN={m:'素材',i:'アイテム',e:'装備',a:'術',t:'追跡中',s:'お気に入り'};
+// 種類は、上の分類の中を細かく分けるもの。分類を選んだ時だけ、そのすぐ下に出す。カテゴリを選ぶとその中の種類すべて、下の段を選ぶとその種類だけになる
 function kindTree(){
+  $('#kindr').hidden=!F.g;$('#kindl').textContent=(GN[F.g]||'')+'の種類';if(!F.g)$('#kindp').hidden=true;
   const c={};D.forEach(d=>{if(!F.g||inG(d))c[d.k]=(c[d.k]||0)+1});
   const known=new Set(KG.flatMap(g=>g[2])),rest=Object.keys(c).filter(k=>!known.has(k)),n=x=>x.toLocaleString();
   const T=[...KG,...(rest.length?[['z','その他',rest]]:[])].map(([k,t,l])=>[k,t,l.filter(x=>c[x])]).filter(g=>g[2].length);
@@ -79,8 +81,8 @@ function kindTree(){
   $('#kindb').innerHTML=`<span>${F.kind?esc(kindName(F.kind)):'すべて'}</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   const it=(v,t,q,cl)=>`<button class="${cl}" data-kind="${esc(v)}" aria-pressed="${F.kind==v}"><span>${esc(t)}</span><small>${n(q)}</small></button>`;
   const at=document.activeElement?.closest?.('#kindp')&&document.activeElement.dataset,y=$('#kindp').scrollTop;
-  $('#kindp').innerHTML=`<div class="kr">${it('','すべて',Object.values(c).reduce((a,b)=>a+b,0),'ka')}</div>`+T.map(([k,t,l])=>{const o=KO.has(k);
-    return`<div class="kr"><button class="kx" data-kx="${k}" aria-expanded="${o}" aria-label="${t}の種類を${o?'閉じる':'開く'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>${it('*'+k,t,l.reduce((s,x)=>s+c[x],0),'kc')}</div>${o?`<div class="kl" role="group" aria-label="${t}">${l.map(x=>it(x,x,c[x],'kk')).join('')}</div>`:''}`}).join('');
+  $('#kindp').innerHTML=`<div class="kr">${it('','すべて',Object.values(c).reduce((a,b)=>a+b,0),'ka')}</div>`+(T.length==1?T[0][2].map(x=>`<div class="kr">${it(x,x,c[x],'ka')}</div>`).join(''):T.map(([k,t,l])=>{const o=KO.has(k);
+    return`<div class="kr"><button class="kx" data-kx="${k}" aria-expanded="${o}" aria-label="${t}の種類を${o?'閉じる':'開く'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>${it('*'+k,t,l.reduce((s,x)=>s+c[x],0),'kc')}</div>${o?`<div class="kl" role="group" aria-label="${t}">${l.map(x=>it(x,x,c[x],'kk')).join('')}</div>`:''}`}).join(''));
   $('#kindp').scrollTop=y;
   if(at)(at.kx!=null?$(`#kindp [data-kx="${at.kx}"]`):[...$$('#kindp [data-kind]')].find(b=>b.dataset.kind==at.kind))?.focus({preventScroll:true});
 }
@@ -111,7 +113,7 @@ const top1=d=>d.s1?.[d.mc]||'';
 // 効いている条件を1つずつ外せる札にする。並び替えは条件ではないので含めない
 function chips(){
   const t=(i,l)=>F[i]!==''&&F[i]!=null?[[i,l,$('#'+i).selectedOptions[0]?.text||F[i]]]:[];
-  const L=[...(F.g=='s'?[['g','','お気に入りだけ']]:F.g?[['g','分類',{m:'素材',i:'アイテム',e:'装備',s:'術',t:'追跡中'}[F.g=='a'?'s':F.g]]]:[]),...(F.q?[['q',[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・'),F.q]]:[]),...(F.kind?[['kind','種類',kindName(F.kind)+(F.kind[0]=='*'?'すべて':'')]]:[]),...t('dl','収録'),...t('reg','地域'),...F.mats.map(m=>['m:'+m,'必要素材',I[m].n]),...t('skill','戦技'),...t('elem','属性'),...t('sc','能力補正')];
+  const L=[...(F.g=='s'?[['g','','お気に入りだけ']]:F.g?[['g','分類',GN[F.g]]]:[]),...(F.q?[['q',[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・'),F.q]]:[]),...(F.kind?[['kind','種類',kindName(F.kind)+(F.kind[0]=='*'?'すべて':'')]]:[]),...t('dl','収録'),...t('reg','地域'),...F.mats.map(m=>['m:'+m,'必要素材',I[m].n]),...t('skill','戦技'),...t('elem','属性'),...t('sc','能力補正')];
 
   $('#chips').innerHTML='<h2>現在の条件</h2>'+(L.length?'':'<span class="no-c">なし(すべて表示)</span>')+L.map(([k,l,v])=>`<button data-rm="${esc(k)}" aria-label="${esc((l?l+': ':'')+v)}の条件を外す">${l?`<span>${l}:</span>`:''}${esc(v)} <b aria-hidden="true">×</b></button>`).join('')+(L.length>1?'<button id="clear">すべて解除</button>':'');
 }
@@ -122,7 +124,8 @@ function rows(){
   $('#pad').innerHTML=shown.slice(a,a+n).map((d,i)=>`<div class="row" style="top:${(a+i)*52}px" aria-current="${d==cur}"><button class="rowb" data-go="${d.id}">${icon(d)}<span><b>${isF(d.id)?'<i class="fm" title="お気に入り">★</i>':''}${esc(d.n)}</b><small>${gb(d)}${esc(d.k)}${MQ.has(d.id)&&!(F.qn&&d.z.includes(norm(F.q)))?'・素材: '+esc(I[MQ.get(d.id)].n):''}${F.g=='t'&&AT.has(d.id)?'・'+esc(why(d.id)):''}</small></span><em>${esc(side(d))}</em></button>${F.g=='s'?`<button class="eye star" data-fv="${d.id}" aria-pressed="true" aria-label="${esc(d.n)}をお気に入りから外す">${STAR}</button>`:`<button class="eye" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} title="${esc(!isT(d.id)&&AT.has(d.id)?'追跡中の項目に使う素材: '+why(d.id):'')}" aria-label="${esc(d.n)}を${isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(素材として追跡中)':'追跡リストに入れる'}">${EYE}</button>`}</div>`).join('')||(`<p>${F.g=='s'&&!fl().length?'お気に入りはまだありません。項目を開いて、名前の横の星を押すと、ここに並びます。':F.g=='t'&&!tl().length?'追跡リストは空です。項目を開いて、名前の横の目のアイコンを押すと、ここに並びます。':'条件に合う項目がありません。'}</p>`+(F.g=='t'&&!tl().length||F.g=='s'&&!fl().length||!$('#chips button')?'':'<button id="clear2">条件をすべて解除</button>'));if(!shown.length)$('#pad').innerHTML=`<div class="none">${$('#pad').innerHTML}</div>`;
 }
 function controls(){
-  $$('#grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==(F.g=='a'?'s':F.g)&&F.g!='s'));$('#favbtn').setAttribute('aria-pressed',F.g=='s');
+  if(F.kind&&!F.g)F.g=D.find(inK)?.g||''; // 以前に保存した、分類なしの種類だけの条件
+  $$('#grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==F.g));$('#favbtn').setAttribute('aria-pressed',F.g=='s');
   kindTree();
   ['dl','reg','skill','elem','sc','sort','q'].forEach(i=>$('#'+i).value=F[i]);
   ['qn','qm'].forEach(i=>$('#'+i).setAttribute('aria-pressed',F[i]));$('#q').placeholder=[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・')+'で検索';
@@ -452,8 +455,8 @@ document.addEventListener('click',e=>{
   else if('tmap'in s)openMap(ctxTrack(),null,+s.tmap);
   else if('tq'in s){tq+=10;track()}
   else if(s.go){go(s.go);view('mid')}
-  else if('g'in s){F.g=s.g=='s'?'a':s.g;F.kind='';if(s.g=='m'||s.g=='i'||s.g=='s'){F.skill='';F.elem='';if(s.g!='s')F.sc=''}refresh()}
-  else if(s.rm){const k=s.rm;if(k.startsWith('m:'))F.mats=F.mats.filter(m=>m!=k.slice(2));else F[k]='';refresh();($('#chips button')||$('#flt summary')).focus()}
+  else if('g'in s){F.g=s.g;F.kind='';if('mia'.includes(s.g||'-')){F.skill='';F.elem='';if(s.g!='a')F.sc=''}refresh()}
+  else if(s.rm){const k=s.rm;if(k.startsWith('m:'))F.mats=F.mats.filter(m=>m!=k.slice(2));else{F[k]='';if(k=='g')F.kind=''}refresh();($('#chips button')||$('#flt summary')).focus()}
   else if(s.mat){if(!F.mats.includes(s.mat))F.mats.push(s.mat);F.g='';F.kind='';F.q='';refresh();view('list')}
   else if(b.id=='qn'||b.id=='qm'){const o=b.id=='qn'?'qm':'qn';F[b.id]=!F[b.id];if(!F[b.id])F[o]=true;refresh()} // 両方OFFだと何も探せないので、もう一方をONにする
   else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',reg:'',mats:[],skill:s.sk,elem:'',sc:'',dl:''});refresh();view('list')}
