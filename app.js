@@ -203,16 +203,17 @@ function effect(d){
   if(d.el)h+=`<h3>属性と状態異常</h3><p>${d.el.map(e=>`<b>${e[0]}</b> ${ELT[e[0]]||''}`).join('<br>')}</p>`;
   if(d.af)h+='<h3>変質</h3><p>戦灰を付けると、属性と能力補正を変えられます。数値は「性能」にあります。</p>';
   if(!h)h=d.g=='e'?'<p>特別な効果はありません。</p>':`<p>使用効果のデータはありません。${USE[d.id]?`${USE[d.id].length}件のレシピで使います。`:''}</p>`;
-  return h;
+  return h+(d.fx?more(d,'効果の説明は、内容を短くまとめた独自の要約です。','この項目を英語のwikiで見る'):'');
 }
 const pct=p=>p!=null?p+'%':'<span class="mut">率不明</span>',pbar=p=>`<div class="bar"><i style="width:${p||0}%"></i></div>`;
 // 自分の入手先に加えて、交換に使う追憶や、仕立て直す前の防具の入手先も見せる
 const targets=()=>[cur.id,...new Set((cur.R||[]).filter(r=>r.t!='最大まで強化'&&(r.t!='製作'||!hasSrc(cur.id))).flatMap(r=>r.m.map(m=>m[0])))];
-const more=d=>d.w===0?'':`<p class="mut wk"><a href="${wiki(d.w||d.e)}" target="_blank" rel="noopener">くわしい行き方を英語のwikiで見る</a></p>`;
+// 要約や抜き出しであることと、元のページへのリンク。w が 0 の項目は、wikiにページがない
+const more=(d,t,l)=>d.w===0&&!t?"":`<p class="mut wk">${t}${d.w===0?'':`くわしい内容は、リンク先で確認してください。<br><a href="${wiki(d.w||d.e)}" target="_blank" rel="noopener">${l}</a>`}</p>`;
 function srcTab(key,fn,none){
   const t=targets();let h='',any=0;
   for(const id of t){const l=SRC[id]?.[key]||[];if(!l.length)continue;any+=l.length;if(id!=cur.id)h+=`<h3>${link(id)}の入手先</h3>`;h+=fn(l)}
-  return(any?h:`<p>${none}</p>`)+(cur.ori&&key=='l'?`<p>素性「${cur.ori.map(esc).join('」「')}」は最初から持っています。</p>`:'')+more(cur);
+  return(any?h:`<p>${none}</p>`)+(cur.ori&&key=='l'?`<p>素性「${cur.ori.map(esc).join('」「')}」は最初から持っています。</p>`:'')+more(cur,any?'wikiの本文から、場所や入手方法だけを抜き出したものです。':'','くわしい行き方を英語のwikiで見る');
 }
 const plc=(i,c='')=>`<button class="lk${c}" data-place="${i}">${esc(FI[i].n)}</button>`;
 const mark=x=>typeof x=='number'?FI[x].n:'祝福「'+x.split('|')[LANG=='en'?1:0]+'」';
@@ -229,7 +230,7 @@ const KALL=KG.flatMap(g=>g[2]);
 let RV={s:[],v:{}},rvOn=false; // rvOn=タブの代わりに評価を見せている
 const rev=d=>RV.v[d.id]||[];
 function reviews(d){
-  return`<p class="rvn">攻略サイトの評価を短く要約したものです。原文の引用ではありません。</p>`+rev(d).map(([i,good,bad])=>{const[s,t,u,day]=RV.s[i];return`<article class="rv"><header><span class="av" aria-hidden="true">G8</span><div><b>${esc(s)}</b><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>記事の更新日: ${esc(day.replaceAll('-','/'))}</small></div></header><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}</article>`}).join('');
+  return`<p class="rvn">攻略サイトの評価を短く要約したものです。原文の引用ではありません。<b>くわしい内容は、それぞれのリンク先の記事で確認してください。</b></p>`+rev(d).map(([i,good,bad])=>{const[s,t,u,day]=RV.s[i];return`<article class="rv"><header><span class="av" aria-hidden="true">G8</span><div><b>${esc(s)}</b><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>記事の更新日: ${esc(day.replaceAll('-','/'))}</small></div></header><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}</article>`}).join('');
 }
 /* 評価の一覧: 選んでいる作品の評価を、武器種ごとにまとめて見せる。理由が書かれているものを先に並べる */
 function revOpen(){
@@ -240,7 +241,7 @@ function revOpen(){
 function revList(){
   const q=norm($('#rlq').value.trim()),k=$('#rlk').value,L=D.filter(d=>rev(d).length&&(!k||d.k==k)&&(!q||d.z.includes(q))),why=d=>rev(d).length,by={};L.forEach(d=>(by[d.k]??=[]).push(d));
   $('#rln').textContent=`${L.length}件`;
-  $('#rlb').innerHTML=L.length?`<p class="rvn">攻略サイトの評価を短く要約したものです。原文の引用ではありません。</p>`+KALL.filter(x=>by[x]).map(x=>`<section><h3>${x}<small>${by[x].length}件</small></h3>${by[x].sort((a,b)=>why(b)-why(a)||a.i-b.i).map(d=>`<article class="rli"><button data-rl="${d.id}" ${d==cur?'aria-current="true"':''}>${icon(d)}<span><b>${esc(d.n)}</b><small>${dlN(d)}</small></span></button><div>${rev(d).map(([i,good,bad])=>`<div class="rlo"><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}<p class="by"><a href="${esc(RV.s[i][2])}" target="_blank" rel="noopener">${esc(RV.s[i][0])}「${esc(RV.s[i][1])}」</a> ${esc(RV.s[i][3].replaceAll('-','/'))}更新</p></div>`).join('')}</div></article>`).join('')}</section>`).join(''):'<p class="rvn">条件に合う評価はありません。</p>';$('#rlb').scrollTop=0;
+  $('#rlb').innerHTML=L.length?`<p class="rvn">攻略サイトの評価を短く要約したものです。原文の引用ではありません。<b>くわしい内容は、それぞれのリンク先の記事で確認してください。</b></p>`+KALL.filter(x=>by[x]).map(x=>`<section><h3>${x}<small>${by[x].length}件</small></h3>${by[x].sort((a,b)=>why(b)-why(a)||a.i-b.i).map(d=>`<article class="rli"><button data-rl="${d.id}" ${d==cur?'aria-current="true"':''}>${icon(d)}<span><b>${esc(d.n)}</b><small>${dlN(d)}</small></span></button><div>${rev(d).map(([i,good,bad])=>`<div class="rlo"><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}<p class="by"><a href="${esc(RV.s[i][2])}" target="_blank" rel="noopener">${esc(RV.s[i][0])}「${esc(RV.s[i][1])}」</a> ${esc(RV.s[i][3].replaceAll('-','/'))}更新</p></div>`).join('')}</div></article>`).join('')}</section>`).join(''):'<p class="rvn">条件に合う評価はありません。</p>';$('#rlb').scrollTop=0;
 }
 function info(){
   const v=rev(cur).length;if(!v)rvOn=false;const n=k=>targets().reduce((a,t)=>a+(SRC[t]?.[k]?.length||0),0);
