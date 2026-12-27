@@ -215,3 +215,10 @@ main:not([data-view=mid]){z-index:2}#mode{width:calc(100% - 32px)}#mode button{m
 @media(min-width:641px){.sd.ph,.sd .ph{display:none}}
 @media(max-width:640px){#recipe{scroll-padding-bottom:72px}.sd{position:sticky;bottom:-24px;z-index:2}.sd button{flex-direction:column;gap:4px;min-height:56px;line-height:1.2}.sd i{display:none}}
 @media(max-width:374px){.hb{flex-direction:column}}
+/* リポジトリへのリンク。幅389px以下はヘッダに入らないので、出典の画面と(359px以下は)メニューから開く */
+#ghbtn{flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--ctl);border-radius:8px;color:inherit}#ghbtn svg{width:22px;height:22px;fill:currentColor}#ghbtn:hover{border-color:var(--acc)}.thx a{color:inherit;text-underline-offset:3px}
+@media(max-width:640px),(pointer:coarse){#ghbtn{width:44px;height:44px}}
+@media(max-width:389px){#ghbtn{display:none}}
+.hr{min-width:max-content}.hr>*,.pane{flex:none}.hl{min-width:0}#src .thx a{display:inline;padding:0;border:0}
+@media(max-width:640px){#game{position:static;translate:none;margin-inline:auto}#rlbtn{margin-inline-start:0}}
+@media(max-width:559px){.pane svg{display:none}}
