@@ -138,26 +138,27 @@ const side3=d=>{const t=haveSrc(d.id),m=subjects().length,b=(a,on,l,no,p,x)=>`<b
 const RT={'製作':['製作に必要な素材','製作'],'最大まで強化':['最大までに必要なもの','強化'],'追憶と交換':['交換に必要なもの','交換'],'仕立て直し':['仕立て直す前の防具','仕立て直し']};
 const need=(id,n,s)=>`<button data-go="${id}">${icon(I[id])}<span><b>${esc(I[id].n)}</b><small>${gb(I[id])}${esc(s||I[id].k)}</small></span><em>${n?'×'+n:''}</em></button>`;
 const useT=(d,u)=>{const r=I[u].R.find(r=>r.m.some(m=>m[0]==d.id));return r?` <b>×${r.m.find(m=>m[0]==d.id)[1]}</b>`:` <small>${I[u].R[0].b==d.id?'作り方が載っている':'容器に使う'}</small>`};
-// 強化の段階。LV は項目ごとに選んでいる段階(なし=最大までの合計)。steps は [素材,個数] を＋1から順に並べたもの。12個の鍛石は、2個、4個、6個の3段階に分かれる
+// 強化の段階。LV は項目ごとの今の段階(なし=強化前、't'=最大までの合計)。カードは今の段階、レシピは次の段階に必要なものを出す。steps は [素材,個数] を＋1から順に並べたもの。12個の鍛石は、2個、4個、6個の3段階に分かれる
 const steps=r=>r.m.flatMap(([id,n])=>n==12?[[id,2],[id,4],[id,6]]:[[id,n]]);
 // 必要なもの(素材とルーン)と、強化の結果(攻撃力)は、枠を分けて混ざらないようにする
 const runeRow=n=>`<div class="ru">${icon({k:'ルーン'})}<span><b>ルーン</b>${n?'':'<small>数は元データにありません</small>'}</span><em>${n?n.toLocaleString():'—'}</em></div>`;
 const upRes=(d,a,b)=>d.al?`<section class="need upr"><h4>強化の結果</h4><dl><dt>攻撃力</dt><dd>${d.al[a]} → <b>${d.al[b]}</b> <i>＋${d.al[b]-d.al[a]}</i></dd></dl></section>`:'';
-function lvPick(d,S,l){return`<div class="lv"><label for="lvs">強化の段階</label><button data-lv="${l-1}" id="lvp" aria-label="前の段階" ${l?'':'disabled'}>−</button><select id="lvs"><option value="0">最大までの合計(＋${S.length})</option>${S.map((_,i)=>`<option value="${i+1}"${i+1==l?' selected':''}>＋${i+1}にする</option>`).join('')}</select><button data-lv="${l+1}" id="lvn" aria-label="次の段階" ${l<S.length?'':'disabled'}>＋</button></div>`}
-function setLv(l,f){LV[cur.id]=l;recipe();const x=f&&$('#'+f);if(x)(x.disabled?$('#lvs'):x).focus({preventScroll:true})}
+const lvName=l=>l?'＋'+l:'強化前';
+function lvPick(d,S,v){const all=v=='t';return`<div class="seg" role="group" aria-label="強化の素材の出し方"><button id="lv1" data-lv="0" aria-pressed="${!all}">段階ごと</button><button id="lvt" data-lv="t" aria-pressed="${all}">最大までの合計</button></div>`+(all?'':`<div class="lv"><label for="lvs">今の段階</label><button data-lv="${v-1}" id="lvp" aria-label="1つ前の段階" ${v?'':'disabled'}>−</button><select id="lvs">${[0,...S.map((_,i)=>i+1)].map(i=>`<option value="${i}"${i==v?' selected':''}>${lvName(i)}${i==S.length?'(最大)':''}</option>`).join('')}</select><button data-lv="${v+1}" id="lvn" aria-label="次の段階" ${v<S.length?'':'disabled'}>＋</button></div>`)}
+function setLv(l,f){LV[cur.id]=l=='t'?l:+l;recipe();const x=f&&$('#'+f);if(x)(x.disabled?$('#lvs'):x).focus({preventScroll:true})}
 function recipe(){
   const d=cur,R=d.R||[],r=R[rec]||null,use=USE[d.id]||[];
-  const ks=[...new Set(use.map(u=>I[u].k))],ul=use.filter(u=>!useK||I[u].k==useK),up=r?.t=='最大まで強化',S=up?steps(r):[],l=up?LV[d.id]||0:0,ms=l?[S[l-1]]:r?.t=='仕立て直し'?[]:r?.m;
+  const ks=[...new Set(use.map(u=>I[u].k))],ul=use.filter(u=>!useK||I[u].k==useK),up=r?.t=='最大まで強化',S=up?steps(r):[],lv=up?LV[d.id]??0:0,one=up&&lv!='t',l=one?lv:0,top=one&&l==S.length,ms=top?[]:one?[S[l]]:r?.t=='仕立て直し'?[]:r?.m;
   // 元になる装備はカードの上、その先はカードの下、素材はカードの中だけに出す。強化は、1つ前と1つ先の段階を元と先として扱う
   const lvNode=x=>`<button class="node par" data-lv="${x}">${icon(d)}<span>${esc(d.n)} ${x?'＋'+x:'(強化前)'}</span></button>`;
-  const par=l?lvNode(l-1):r?.t=='仕立て直し'?r.m.map(m=>node(m[0],'','par')).join(''):'',nx=l&&l<S.length?lvNode(l+1):'';
+  const par=l?lvNode(l-1):r?.t=='仕立て直し'?r.m.map(m=>node(m[0],'','par')).join(''):'',nx=one&&!top?lvNode(l+1):'';
   $('#recipe').innerHTML=`<svg id="wire" aria-hidden="true"></svg>
-  ${par?`<div class="top"><h3>${l?'強化する前':RT[r.t][0]}</h3><div class="nodes" id="up">${par}</div></div>`:''}
+  ${par?`<div class="top"><h3>${l?'1つ前の段階':RT[r.t][0]}</h3><div class="nodes" id="up">${par}</div></div>`:''}
   <article class="card" id="card"><header>${icon(d)}<h2>${esc(d.n)}${l?` ＋${l}`:''}</h2>${fbtn(d)}${tbtn(d)}</header>
   <dl class="spec"><div><dt>種類</dt><dd>${esc(d.k)}</dd></div><div>${d.wt!=null?`<dt>重量</dt><dd>${wt(d.wt)}</dd>`:d.fp?`<dt>消費FP</dt><dd>${fp0(d)??'—'}</dd>`:`<dt>所持数</dt><dd>${d.carry||'—'}</dd>`}</div><div><dt>収録</dt><dd${d.dl?' class="gr"':''}>${dlN(d)}</dd></div></dl>
   ${d.ori?`<p class="unl"><span>最初から持つ素性</span><b>${d.ori.map(esc).join('、')}</b></p>`:''}${whyRow(d)}${d.x?'<p class="unl"><span>補足</span>日本語名が元データにないため、英語名で表示しています。</p>':''}
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${RT[x.t][1]}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
-  ${up?lvPick(d,S,l):''}${r?`${ms.length?`<section class="need"><h4>${l?`${l>1?`＋${l-1}`:"強化前"}から＋${l}に必要なもの`:RT[r.t][0]}<span>素材${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}${up?runeRow(d.rc&&(l?d.rc[l-1]:d.rc.reduce((a,b)=>a+b,0))):r.rn?runeRow(r.rn):''}</section>`:''}${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${up?upRes(d,l?l-1:0,l||S.length)+(l?'':`<section class="need stp${d.al?' at':''}"><h4>段階ごとの内訳<span>押すと、その段階だけを表示</span></h4><div class="sh"><span>段階</span><span>必要なもの</span>${d.al?'<span>攻撃力</span>':''}</div>${S.map(([id,n],i)=>`<button data-lv="${i+1}"><b>＋${i+1}</b><span>${esc(I[id].n)} ×${n}${d.rc?`<small>${d.rc[i].toLocaleString()}ルーン</small>`:''}</span>${d.al?`<em>${d.al[i+1]}</em>`:''}</button>`).join('')}</section>`):r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
+  ${up?lvPick(d,S,lv):''}${top?'<p>これ以上は強化できません。</p>':''}${r?`${ms.length?`<section class="need"><h4>${one?`＋${l+1}にするのに必要なもの`:RT[r.t][0]}<span>素材${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}${up?runeRow(d.rc&&(one?d.rc[l]:d.rc.reduce((a,b)=>a+b,0))):r.rn?runeRow(r.rn):''}</section>`:''}${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${up?(top?'':upRes(d,l,one?l+1:S.length))+(one?'':`<section class="need stp${d.al?' at':''}"><h4>段階ごとの内訳<span>押すと、その段階を表示</span></h4><div class="sh"><span>段階</span><span>必要なもの</span>${d.al?'<span>攻撃力</span>':''}</div>${S.map(([id,n],i)=>`<button data-lv="${i}" aria-label="＋${i+1}にするのに必要なものを表示"><b>＋${i+1}</b><span>${esc(I[id].n)} ×${n}${d.rc?`<small>${d.rc[i].toLocaleString()}ルーン</small>`:''}</span>${d.al?`<em>${d.al[i+1]}</em>`:''}</button>`).join('')}</section>`):r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
     :`<p>${esc(noRecipe(d))}</p>`}
   ${use.length?`<div class="act"><button data-mat="${d.id}">一覧をこの素材で絞り込む</button></div>`:''}
   <div class="sd" role="group" aria-label="この項目の操作">${side3(d)}</div></article>
@@ -395,7 +396,7 @@ const hid=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16
 const byH=(a,h)=>a.findIndex(x=>hid(x.e)==h);
 function unlink(h){const[a,b='']=h.split('--'),o={};b.split('-').forEach(x=>{if(x)o[x[0]]=x.slice(1)});return{id:I[a]?.id||a,o:b?o:null}}
 const modeNow=()=>$('#mode [aria-pressed=true]').dataset.m;
-const lvNow=()=>cur.R?.[rec]?.t=='最大まで強化'&&LV[cur.id]||0;
+const lvNow=()=>cur.R?.[rec]?.t=='最大まで強化'&&LV[cur.id]||0; // 0=強化前(初めの表示なので、リンクには入れない)
 function linkNow(){
   const m=modeNow(),c=mp.ctx,t=['v'+Object.keys(MV).find(k=>MV[k]==m)];
   if(rec)t.push('n'+rec);if(m=='recipe'&&lvNow())t.push('u'+lvNow());
@@ -405,7 +406,7 @@ function linkNow(){
 }
 function linkOpen(){
   const m=modeNow(),c=mp.ctx;$('#lko').checked=false;$('#lkm').textContent='';$('#lkcp').textContent='コピー';
-  $('#lkl').innerHTML=[['項目',cur.n],['中央',$(`#mode [data-m=${m}]`).textContent+(m=='recipe'&&lvNow()?`(＋${lvNow()}の強化)`:'')+(m=='map'?`(${REG[mp.r].n}${mp.p>=0?'の'+FI[mp.p].n:''}${c&&c.kind!='track'?'、'+c.t:''})`:'')],['詳細',rvOn?'評価':TABS.find(t=>t[0]==tab)[1]],['名前の表記',LANG=='en'?'English':'日本語']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  $('#lkl').innerHTML=[['項目',cur.n],['中央',$(`#mode [data-m=${m}]`).textContent+(m=='recipe'&&lvNow()?`(${lvNow()=='t'?'最大までの合計':lvName(lvNow())})`:'')+(m=='map'?`(${REG[mp.r].n}${mp.p>=0?'の'+FI[mp.p].n:''}${c&&c.kind!='track'?'、'+c.t:''})`:'')],['詳細',rvOn?'評価':TABS.find(t=>t[0]==tab)[1]],['名前の表記',LANG=='en'?'English':'日本語']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
 
   $('#lkn').textContent=(m=='track'||m=='map'&&c?.kind=='track'?'追跡リストの中身はリンクに入りません。開いた人のリストが表示されます。':'')+'一覧の検索や絞り込みは、リンクに入りません。';
   $('#lku').value=linkNow();$('#lk').showModal();$('#lkcp').focus();
@@ -415,7 +416,7 @@ async function linkCopy(){
 }
 function applyLink(o){
   if(o.l&&{j:'ja',e:'en'}[o.l]&&{j:'ja',e:'en'}[o.l]!=LANG)setLang({j:'ja',e:'en'}[o.l],false);
-  if(cur.R?.[+o.n])rec=+o.n;{const r=cur.R?.[rec];LV[cur.id]=r?.t=='最大まで強化'&&steps(r)[o.u-1]?+o.u:0}
+  if(cur.R?.[+o.n])rec=+o.n;{const r=cur.R?.[rec];LV[cur.id]=r?.t!='最大まで強化'?0:o.u=='t'?'t':steps(r)[o.u-1]?+o.u:0}
   const T={p:'perf',e:'fx',l:'l',q:'q',m:'m'};rvOn=o.d=='v';if(T[o.d])tab=T[o.d];recipe();info();
   const m=MV[o.v]||'recipe';
   if(m=='map'){
@@ -444,7 +445,7 @@ document.addEventListener('click',e=>{
   else if(s.mat){if(!F.mats.includes(s.mat))F.mats.push(s.mat);F.g='';F.kind='';F.q='';refresh();view('list')}
   else if(b.id=='qn'||b.id=='qm'){const o=b.id=='qn'?'qm':'qn';F[b.id]=!F[b.id];if(!F[b.id])F[o]=true;refresh()} // 両方OFFだと何も探せないので、もう一方をONにする
   else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',reg:'',mats:[],skill:s.sk,elem:'',sc:'',dl:''});refresh();view('list')}
-  else if(s.lv!=null)setLv(+s.lv,b.id||'lvs');
+  else if(s.lv!=null)setLv(s.lv,b.id||'lvs');
   else if(s.rec){rec=+s.rec;recipe();info()}
   else if('uk'in s){useK=s.uk;useN=40;recipe()}
   else if('more'in s){useN+=80;recipe()}
@@ -466,7 +467,7 @@ document.addEventListener('click',e=>{
   else if(b.id=='dir'){F.desc=!F.desc;refresh()}
   else if(b.id=='clear'||b.id=='clear2'){noCond();refresh();$('#flt summary').focus()}
 });
-document.addEventListener('change',e=>{const i=e.target.id;if(i=='lvs')return setLv(+e.target.value,'lvs');
+document.addEventListener('change',e=>{const i=e.target.id;if(i=='lvs')return setLv(e.target.value,'lvs');
   if(['dl','reg','skill','elem','sc','sort'].includes(i)){F[i]=e.target.value;if(i=='sort')F.desc=!['id','name','nm','wt','fp'].includes(F.sort);refresh()}});
 $('#scrim').addEventListener('click',()=>view('mid'));
 $('#rlq').addEventListener('input',revList);$('#rlk').addEventListener('change',revList);
