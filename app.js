@@ -132,12 +132,17 @@ const refresh=()=>{controls();filter();save()};
 /* レシピ */
 const node=(id,x='',c='')=>`<button class="node ${c}" data-go="${id}">${icon(I[id])}<span>${esc(I[id].n)}${x}${gb(I[id])}</span></button>`;
 const hasSrc=id=>['l','m','q'].some(k=>SRC[id]?.[k]?.length),haveSrc=id=>['l','q','m'].find(k=>SRC[id]?.[k]?.length);
-const RT={'製作':['製作に必要な素材','製作'],'最大まで強化':['最大まで強化する素材','強化'],'追憶と交換':['交換に必要なもの','交換'],'仕立て直し':['仕立て直す前の防具','仕立て直し']};
+// スマートフォンだけに出す、カードの一番下のアクション。カードが長い間は、画面の下に付いて見える。広い画面では、横に詳細パネルが出ているので要らない
+const side3=d=>{const t=haveSrc(d.id),m=subjects().length,b=(a,on,l,no,p,x)=>`<button ${a}${on?'':' disabled'} aria-label="${on?l:no}" title="${on?l:no}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${x}</button>`;
+  return`${b('data-tab="perf"',1,'詳細を見る','','M4 4h16v16H4zM14 4v16','詳細')}${b(`data-tab="${t}"`,t,'入手先を見る','入手先の情報はありません','M12 3v11M7.500 9.500L12 14l4.500-4.500M4 14v6h16v-6','入手先')}${b('data-m="map"',m,'マップで見る','マップに出せる場所はありません','M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14','マップ')}`};
+const RT={'製作':['製作に必要な素材','製作'],'最大まで強化':['最大までに必要なもの','強化'],'追憶と交換':['交換に必要なもの','交換'],'仕立て直し':['仕立て直す前の防具','仕立て直し']};
 const need=(id,n,s)=>`<button data-go="${id}">${icon(I[id])}<span><b>${esc(I[id].n)}</b><small>${gb(I[id])}${esc(s||I[id].k)}</small></span><em>${n?'×'+n:''}</em></button>`;
 const useT=(d,u)=>{const r=I[u].R.find(r=>r.m.some(m=>m[0]==d.id));return r?` <b>×${r.m.find(m=>m[0]==d.id)[1]}</b>`:` <small>${I[u].R[0].b==d.id?'作り方が載っている':'容器に使う'}</small>`};
 // 強化の段階。LV は項目ごとに選んでいる段階(なし=最大までの合計)。steps は [素材,個数] を＋1から順に並べたもの。12個の鍛石は、2個、4個、6個の3段階に分かれる
 const steps=r=>r.m.flatMap(([id,n])=>n==12?[[id,2],[id,4],[id,6]]:[[id,n]]);
-const lvN=(d,l)=>[d.rc?.[l-1]?d.rc[l-1].toLocaleString()+'ルーン':'',d.al?`攻撃力 ${d.al[l-1]}→${d.al[l]}`:''].filter(Boolean).join('・');
+// 必要なもの(素材とルーン)と、強化の結果(攻撃力)は、枠を分けて混ざらないようにする
+const runeRow=n=>`<div class="ru">${icon({k:'ルーン'})}<span><b>ルーン</b>${n?'':'<small>数は元データにありません</small>'}</span><em>${n?n.toLocaleString():'—'}</em></div>`;
+const upRes=(d,a,b)=>d.al?`<section class="need upr"><h4>強化の結果</h4><dl><dt>攻撃力</dt><dd>${d.al[a]} → <b>${d.al[b]}</b> <i>＋${d.al[b]-d.al[a]}</i></dd></dl></section>`:'';
 function lvPick(d,S,l){return`<div class="lv"><label for="lvs">強化の段階</label><button data-lv="${l-1}" id="lvp" aria-label="前の段階" ${l?'':'disabled'}>−</button><select id="lvs"><option value="0">最大までの合計(＋${S.length})</option>${S.map((_,i)=>`<option value="${i+1}"${i+1==l?' selected':''}>＋${i+1}にする</option>`).join('')}</select><button data-lv="${l+1}" id="lvn" aria-label="次の段階" ${l<S.length?'':'disabled'}>＋</button></div>`}
 function setLv(l,f){LV[cur.id]=l;recipe();const x=f&&$('#'+f);if(x)(x.disabled?$('#lvs'):x).focus({preventScroll:true})}
 function recipe(){
@@ -152,9 +157,10 @@ function recipe(){
   <dl class="spec"><div><dt>種類</dt><dd>${esc(d.k)}</dd></div><div>${d.wt!=null?`<dt>重量</dt><dd>${wt(d.wt)}</dd>`:d.fp?`<dt>消費FP</dt><dd>${fp0(d)??'—'}</dd>`:`<dt>所持数</dt><dd>${d.carry||'—'}</dd>`}</div><div><dt>収録</dt><dd${d.dl?' class="gr"':''}>${dlN(d)}</dd></div></dl>
   ${d.ori?`<p class="unl"><span>最初から持つ素性</span><b>${d.ori.map(esc).join('、')}</b></p>`:''}${whyRow(d)}${d.x?'<p class="unl"><span>補足</span>日本語名が元データにないため、英語名で表示しています。</p>':''}
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${RT[x.t][1]}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
-  ${up?lvPick(d,S,l):''}${r?`${ms.length?`<section class="need"><h4>${l?`${l>1?`＋${l-1}`:"強化前"}から＋${l}にする素材`:RT[r.t][0]}<span>${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}</section>`:''}${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${l?`<p class="mut">${lvN(d,l)}${d.rc?'':(d.al?'。':'')+'ルーンの数は元データにありません。'}</p>`:up?`<p class="mut">＋${S.length}まで上げる時の合計です。${d.rc?`ほかに${d.rc.reduce((a,b)=>a+b,0).toLocaleString()}ルーンが必要です。`:'ほかにルーンが必要です。'}</p><section class="need stp"><h4>段階ごとの素材<span>押すと、その段階だけを表示</span></h4>${S.map(([id,n],i)=>`<button data-lv="${i+1}"><b>＋${i+1}</b><span>${esc(I[id].n)}<small>${lvN(d,i+1)}</small></span><em>×${n}</em></button>`).join('')}</section>`:r.rn?`<p class="mut">交換には${r.rn.toLocaleString()}ルーンも必要です。</p>`:r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
+  ${up?lvPick(d,S,l):''}${r?`${ms.length?`<section class="need"><h4>${l?`${l>1?`＋${l-1}`:"強化前"}から＋${l}に必要なもの`:RT[r.t][0]}<span>素材${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}${up?runeRow(d.rc&&(l?d.rc[l-1]:d.rc.reduce((a,b)=>a+b,0))):r.rn?runeRow(r.rn):''}</section>`:''}${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${up?upRes(d,l?l-1:0,l||S.length)+(l?'':`<section class="need stp${d.al?' at':''}"><h4>段階ごとの内訳<span>押すと、その段階だけを表示</span></h4><div class="sh"><span>段階</span><span>必要なもの</span>${d.al?'<span>攻撃力</span>':''}</div>${S.map(([id,n],i)=>`<button data-lv="${i+1}"><b>＋${i+1}</b><span>${esc(I[id].n)} ×${n}${d.rc?`<small>${d.rc[i].toLocaleString()}ルーン</small>`:''}</span>${d.al?`<em>${d.al[i+1]}</em>`:''}</button>`).join('')}</section>`):r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
     :`<p>${esc(noRecipe(d))}</p>`}
-  <div class="act">${haveSrc(d.id)?`<button data-tab="${haveSrc(d.id)}">入手先を見る</button>`:''}${use.length?`<button data-mat="${d.id}">一覧をこの素材で絞り込む</button>`:''}${subjects().length?'<button data-m="map">マップで見る</button>':''}</div></article>
+  ${use.length?`<div class="act"><button data-mat="${d.id}">一覧をこの素材で絞り込む</button></div>`:''}
+  <div class="sd" role="group" aria-label="この項目の操作">${side3(d)}</div></article>
   ${nx?`<div class="below"><h3>次の段階</h3><div class="nodes" id="down">${nx}</div></div>`:''}
   ${use.length?`<div class="below"><h3>これを使うもの ${use.length}件</h3><div class="filt" ${ks.length<2?'hidden':''}><button data-uk="" aria-pressed="${!useK}">すべて</button>${ks.map(k=>`<button data-uk="${esc(k)}" aria-pressed="${k==useK}">${esc(k)} ${use.filter(u=>I[u].k==k).length}</button>`).join('')}</div><div class="nodes"${nx?'':' id="down"'}>${ul.slice(0,useN).map(u=>node(u,useT(d,u))).join('')}</div>${ul.length>useN?`<button class="more" data-more>さらに表示(残り ${ul.length-useN}件)</button>`:''}</div>`:nx?'':'<div class="below"><h3>これを使うレシピはデータにありません</h3></div>'}`;
   wire();
