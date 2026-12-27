@@ -213,21 +213,27 @@ function effect(d){
 const pct=p=>p!=null?p+'%':'<span class="mut">率不明</span>',pbar=p=>`<div class="bar"><i style="width:${p||0}%"></i></div>`;
 // 自分の入手先に加えて、交換に使う追憶や、仕立て直す前の防具の入手先も見せる
 const targets=()=>[cur.id,...new Set((cur.R||[]).filter(r=>r.t!='最大まで強化'&&(r.t!='製作'||!hasSrc(cur.id))).flatMap(r=>r.m.map(m=>m[0])))];
-// 要約や抜き出しであることと、元のページへのリンク。w が 0 の項目は、wikiにページがない
-const more=(d,t,l)=>d.w===0&&!t?"":`<p class="mut wk">${t}${d.w===0?'':`くわしい内容は、リンク先で確認してください。<br><a href="${wiki(d.w||d.e)}" target="_blank" rel="noopener">${l}</a>`}</p>`;
+// 場所・店・敵のタブ。ほかの項目(交換に使う追憶など)の入手先は、名前の見出しを付けて分ける
 function srcTab(key,fn,none){
   const t=targets();let h='',any=0;
-  for(const id of t){const l=SRC[id]?.[key]||[];if(!l.length)continue;any+=l.length;if(id!=cur.id)h+=`<h3>${link(id)}の入手先</h3>`;h+=fn(l)}
-  return(any?h:`<p>${none}</p>`)+(cur.ori&&key=='l'?`<p>素性「${cur.ori.map(esc).join('」「')}」は最初から持っています。</p>`:'')+more(cur,any?'wikiの本文から、場所や入手方法だけを抜き出したものです。':'','くわしい行き方を英語のwikiで見る');
+  for(const id of t){const l=SRC[id]?.[key]||[];if(!l.length)continue;any+=l.length;if(id!=cur.id)h+=`<h3 class="ot">${link(id)}の入手先</h3>`;h+=fn(l)}
+  const wk=cur.w===0?'':`<a href="${wiki(cur.w||cur.e)}" target="_blank" rel="noopener">英語のwikiで見る</a>`;
+  return(any?h:fc('',`<p>${none}</p>`))+(cur.ori&&key=='l'?sec('最初から持つ素性',fc(cur.ori.map(esc).join('、'),'<p>この素性で始めると、最初から持っています。</p>')):'')
+    +(any||wk?sec('くわしい行き方',fc('',`<p class="mut">${any?'wikiの本文から、場所や入手方法だけを抜き出したものです。':''}${wk?'くわしい内容は、リンク先で確認してください。':''}</p>`,wk)):'');
 }
 const plc=(i,c='')=>`<button class="lk${c}" data-place="${i}">${esc(FI[i].n)}</button>`;
 const mark=x=>typeof x=='number'?FI[x].n:'祝福「'+x.split('|')[LANG=='en'?1:0]+'」';
+// 場所: 地域ごとに線で区切り、同じ場所は1枚のカードにまとめる
 function locs(l){
-  const g=new Map;l.forEach(x=>{const r=FI[x[0]].r;(g.get(r)||g.set(r,[]).get(r)).push(x)});
-  return[...g].sort((a,b)=>a[0]-b[0]).map(([r,a])=>`<h4 class="rh">${esc(REG[r].n)}</h4><table><tbody>${a.map(x=>`<tr><td>${plc(x[0])} <span class="tag">${x[1]}</span>${x[3]?.length?`<br><span class="mut">目印: ${x[3].map(m=>esc(mark(m))).join('、')}</span>`:''}${x[4]?.length?`<br>${x[4].map(m=>`<button class="lk mut" data-mon="${m}">${esc(MO[m].n)}</button>`).join('、')}`:''}</td><td class="num">${x[2]>1?'×'+x[2]:''}</td></tr>`).join('')}</tbody></table>`).join('');
+  const g=new Map;l.forEach(x=>{const r=FI[x[0]].r,m=g.get(r)||g.set(r,new Map).get(r);(m.get(x[0])||m.set(x[0],[]).get(x[0])).push(x)});
+  return[...g].sort((a,b)=>a[0]-b[0]).map(([r,m])=>sec(esc(REG[r].n),[...m].map(([p,a])=>fc(esc(FI[p].n),
+    `<table class="lt"><tbody>${a.map(x=>`<tr><th>${x[1]}${x[4]?.length?': '+[...new Set(x[4])].map(k=>esc(MO[k].n)).join('、'):''}${x[3]?.length?`<br>目印: ${x[3].map(k=>esc(mark(k))).join('、')}`:''}</th><td class="num">${x[2]>1?'×'+x[2]:''}</td></tr>`).join('')}</tbody></table>`,
+    `<button data-place="${p}">マップで見る</button>`+[...new Set(a.flatMap(x=>x[4]||[]))].map(k=>`<button data-mon="${k}">敵「${esc(MO[k].n)}」の場所を見る</button>`).join(''))).join(''))).join('');
 }
-const mons=l=>`<table><tbody>${l.map(x=>{const M=MO[x[0]];return`<tr><td><button class="lk" data-mon="${x[0]}">${esc(M.n)}</button>${M.b?' <span class="tag">ボス</span>':''}${M.h.length?`<br><span class="mut">${M.h.slice(0,3).map(p=>esc(FI[p].n)).join('、')}${M.h.length>3?'ほか':''}</span>`:''}${x[1]!=null?pbar(x[1]):''}</td><td class="num">${x[2]>1?'×'+x[2]:''}</td><td class="num">${pct(x[1])}</td></tr>`}).join('')}</tbody></table>`;
-const shops=l=>`<table><tbody>${[...l].sort((a,b)=>a[1]-b[1]).map(x=>{const q=QU[x[0]];return`<tr><td><b>${esc(q.n)}</b>${q.p!=null?`<br>${plc(q.p,' mut')}`:''}</td><td class="num">${x[3]?`${esc(I[x[3]].n)} ×${x[1]}`:x[1].toLocaleString()+' ルーン'}<br><span class="mut">${x[2]<0?'何個でも':x[2]?x[2]+'個まで':'条件あり'}</span></td></tr>`}).join('')}</tbody></table>`;
+const mons=l=>sec('落とす敵',l.map(x=>{const M=MO[x[0]];return fc(esc(M.n)+(M.b?' <span class="tag">ボス</span>':''),
+  kv([['落とす率',pct(x[1])+(x[1]!=null?pbar(x[1]):'')],['落とす数',x[2]>1?'×'+x[2]:null],['出る場所',M.h.length?M.h.slice(0,3).map(p=>esc(FI[p].n)).join('、')+(M.h.length>3?'ほか':''):null]]),M.h.length?`<button data-mon="${x[0]}">出る場所をマップで見る</button>`:'')}).join(''));
+const shops=l=>sec('売っている店',[...l].sort((a,b)=>a[1]-b[1]).map(x=>{const q=QU[x[0]];return fc(esc(q.n),
+  kv([[x[3]?'交換に使うもの':'値段',x[3]?`${esc(I[x[3]].n)} ×${x[1]}`:x[1].toLocaleString()+' ルーン'],['買える数',x[2]<0?'何個でも':x[2]?x[2]+'個まで':'条件あり'],['店の場所',q.p!=null?esc(FI[q.p].n):null]]),q.p!=null?`<button data-place="${q.p}">マップで見る</button>`:'')}).join(''));
 const TABS=[['perf','性能'],['fx','効果'],['l','場所'],['q','店'],['m','敵']];
 
 /* 評価: 攻略サイトの記事へのリンクだけを置く(index.html の #rl)。評価の内容や、評価されている項目の一覧は、要約でも載せない */
