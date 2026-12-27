@@ -6,6 +6,8 @@
 1. Elden Ring Wiki (wiki.gg)  https://eldenring.wiki.gg/
    ライセンス: CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/deed.ja
    使った内容: 入手場所、店、落とす敵と確率、DLCと追加装備の数値
+   由来: 2024年10月より前に作られたページは、Fandom の Elden Ring Wiki をもとにしている。
+         https://eldenring.wiki.gg/wiki/Elden_Ring_Wiki:Copyrights
    変更点: 英語の本文から場所、方法、個数、目印を取り出し、名称を日本語に置き換えた。
    この内容を含むため、data フォルダーのJSON全体を、同じ CC BY-SA 4.0 で提供します。
    ただし、ゲーム由来の名称と文章には、この許諾は及びません。

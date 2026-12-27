@@ -3,7 +3,8 @@
 #   _src/dl/msg/    elden-ring-data/msg の ja.json と en.json
 #   _src/dl/dlc/    Impaler's Archive のDLCの文章(日本語と英語のXML)
 #   _src/dl/reg.js  Elden Ring Weapon Calculator の武器データ
-#   _src/wiki/      fetch_wiki.py と fetch_redirects.py が作る、wikiの本文と転送の一覧
+#   _src/wiki/      Elden Ring Wiki の本文(pages.json)と転送の一覧(redir.json)。
+#                   wiki.gg の規約は自動での収集を禁じているので、取得のスクリプトは置かない。新しく集める時は、先に運営者の許可を得る
 import os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'build_items.py')).read())
 EFX=json.load(open(os.path.join(os.path.dirname(OUT[:-1]),'effects.json')))

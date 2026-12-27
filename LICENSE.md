@@ -23,6 +23,8 @@
 | [Impaler's Archive](https://github.com/ividyon/Impalers-Archive) | DLCの日本語名 | 表示なし(ゲーム内の文章) |
 
 - **変更点:** wikiの英語の本文から、場所、入手方法、個数、目印だけを自動で取り出し、名称を日本語に置き換えました。文章は転載していません。効果の説明は、ゲーム内の文章ではなく、内容をもとに独自に書いた要約です。
+- **wikiの由来:** Elden Ring Wiki の [著作権のページ](https://eldenring.wiki.gg/wiki/Elden_Ring_Wiki:Copyrights) によると、2024年10月より前に作られたページは、Fandom の Elden Ring Wiki をもとにしています。Fandom の編集者の皆さまにも感謝します。
+- **自動での取得:** wiki.gg の規約は、自動での収集を禁じています。このリポジトリには、wikiから取得するスクリプトを置いていません。
 - MITの2つについては、著作権表示と許諾文の全文を [data/LICENSE.txt](data/LICENSE.txt) に載せています。
 - 「表示なし」の2つは、名称を参照するためだけに使っています。名称はCC BY-SA 4.0の対象外で、「5. ゲームの権利」に従います。
 
