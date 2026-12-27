@@ -118,7 +118,7 @@ const noCond=()=>{Object.assign(F,{q:'',kind:'',reg:'',mats:[],skill:'',elem:'',
 const DIR={id:['図鑑順','逆順'],get name(){return LANG=='en'?['A→Z','Z→A']:['あ→ん','ん→あ']}};
 function rows(){
   const b=$('#rows'),a=Math.max(0,(b.scrollTop/52|0)-4),n=(b.clientHeight/52|0)+10;
-  $('#pad').innerHTML=shown.slice(a,a+n).map((d,i)=>`<div class="row" style="top:${(a+i)*52}px" aria-current="${d==cur}"><button class="rowb" data-go="${d.id}">${icon(d)}<span><b>${isF(d.id)?'<i class="fm" title="お気に入り">★</i>':''}${esc(d.n)}</b><small>${gb(d)}${esc(d.k)}${rev(d).length?'・評価':''}${MQ.has(d.id)&&!(F.qn&&d.z.includes(norm(F.q)))?'・素材: '+esc(I[MQ.get(d.id)].n):''}${F.g=='t'&&AT.has(d.id)?'・'+esc(why(d.id)):''}</small></span><em>${esc(side(d))}</em></button>${F.g=='s'?`<button class="eye star" data-fv="${d.id}" aria-pressed="true" aria-label="${esc(d.n)}をお気に入りから外す">${STAR}</button>`:`<button class="eye" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} title="${esc(!isT(d.id)&&AT.has(d.id)?'追跡中の項目に使う素材: '+why(d.id):'')}" aria-label="${esc(d.n)}を${isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(素材として追跡中)':'追跡リストに入れる'}">${EYE}</button>`}</div>`).join('')||(`<p>${F.g=='s'&&!fl().length?'お気に入りはまだありません。項目を開いて、名前の横の星を押すと、ここに並びます。':F.g=='t'&&!tl().length?'追跡リストは空です。項目を開いて、名前の横の目のアイコンを押すと、ここに並びます。':'条件に合う項目がありません。'}</p>`+(F.g=='t'&&!tl().length||F.g=='s'&&!fl().length||!$('#chips button')?'':'<button id="clear2">条件をすべて解除</button>'));if(!shown.length)$('#pad').innerHTML=`<div class="none">${$('#pad').innerHTML}</div>`;
+  $('#pad').innerHTML=shown.slice(a,a+n).map((d,i)=>`<div class="row" style="top:${(a+i)*52}px" aria-current="${d==cur}"><button class="rowb" data-go="${d.id}">${icon(d)}<span><b>${isF(d.id)?'<i class="fm" title="お気に入り">★</i>':''}${esc(d.n)}</b><small>${gb(d)}${esc(d.k)}${MQ.has(d.id)&&!(F.qn&&d.z.includes(norm(F.q)))?'・素材: '+esc(I[MQ.get(d.id)].n):''}${F.g=='t'&&AT.has(d.id)?'・'+esc(why(d.id)):''}</small></span><em>${esc(side(d))}</em></button>${F.g=='s'?`<button class="eye star" data-fv="${d.id}" aria-pressed="true" aria-label="${esc(d.n)}をお気に入りから外す">${STAR}</button>`:`<button class="eye" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} title="${esc(!isT(d.id)&&AT.has(d.id)?'追跡中の項目に使う素材: '+why(d.id):'')}" aria-label="${esc(d.n)}を${isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(素材として追跡中)':'追跡リストに入れる'}">${EYE}</button>`}</div>`).join('')||(`<p>${F.g=='s'&&!fl().length?'お気に入りはまだありません。項目を開いて、名前の横の星を押すと、ここに並びます。':F.g=='t'&&!tl().length?'追跡リストは空です。項目を開いて、名前の横の目のアイコンを押すと、ここに並びます。':'条件に合う項目がありません。'}</p>`+(F.g=='t'&&!tl().length||F.g=='s'&&!fl().length||!$('#chips button')?'':'<button id="clear2">条件をすべて解除</button>'));if(!shown.length)$('#pad').innerHTML=`<div class="none">${$('#pad').innerHTML}</div>`;
 }
 function controls(){
   $$('#grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==(F.g=='a'?'s':F.g)&&F.g!='s'));$('#favbtn').setAttribute('aria-pressed',F.g=='s');
@@ -225,30 +225,13 @@ const mons=l=>`<table><tbody>${l.map(x=>{const M=MO[x[0]];return`<tr><td><button
 const shops=l=>`<table><tbody>${[...l].sort((a,b)=>a[1]-b[1]).map(x=>{const q=QU[x[0]];return`<tr><td><b>${esc(q.n)}</b>${q.p!=null?`<br>${plc(q.p,' mut')}`:''}</td><td class="num">${x[3]?`${esc(I[x[3]].n)} ×${x[1]}`:x[1].toLocaleString()+' ルーン'}<br><span class="mut">${x[2]<0?'何個でも':x[2]?x[2]+'個まで':'条件あり'}</span></td></tr>`}).join('')}</tbody></table>`;
 const TABS=[['perf','性能'],['fx','効果'],['l','場所'],['q','店'],['m','敵']];
 
-/* 評価: 攻略サイトの評価を短く要約したもの。引用ではないので、必ず元の記事へのリンクと更新日を付ける */
-const KALL=KG.flatMap(g=>g[2]);
-let RV={s:[],v:{}},rvOn=false; // rvOn=タブの代わりに評価を見せている
-const rev=d=>RV.v[d.id]||[];
-function reviews(d){
-  return`<p class="rvn">攻略サイトの評価を短く要約したものです。原文の引用ではありません。<b>くわしい内容は、それぞれのリンク先の記事で確認してください。</b></p>`+rev(d).map(([i,good,bad])=>{const[s,t,u,day]=RV.s[i];return`<article class="rv"><header><span class="av" aria-hidden="true">G8</span><div><b>${esc(s)}</b><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>記事の更新日: ${esc(day.replaceAll('-','/'))}</small></div></header><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}</article>`}).join('');
-}
-/* 評価の一覧: 選んでいる作品の評価を、武器種ごとにまとめて見せる。理由が書かれているものを先に並べる */
-function revOpen(){
-  const c={};D.forEach(d=>{if(rev(d).length)c[d.k]=(c[d.k]||0)+1});
-  $('#rlt').textContent='評価の一覧';$('#rlq').value='';$('#rlk').innerHTML='<option value="">すべて</option>'+KALL.filter(k=>c[k]).map(k=>`<option value="${k}">${k}(${c[k]})</option>`).join('');
-  if(c[cur?.k])$('#rlk').value=cur.k;revList();$('#rl').showModal();
-}
-function revList(){
-  const q=norm($('#rlq').value.trim()),k=$('#rlk').value,L=D.filter(d=>rev(d).length&&(!k||d.k==k)&&(!q||d.z.includes(q))),why=d=>rev(d).length,by={};L.forEach(d=>(by[d.k]??=[]).push(d));
-  $('#rln').textContent=`${L.length}件`;
-  $('#rlb').innerHTML=L.length?`<p class="rvn">攻略サイトの評価を短く要約したものです。原文の引用ではありません。<b>くわしい内容は、それぞれのリンク先の記事で確認してください。</b></p>`+KALL.filter(x=>by[x]).map(x=>`<section><h3>${x}<small>${by[x].length}件</small></h3>${by[x].sort((a,b)=>why(b)-why(a)||a.i-b.i).map(d=>`<article class="rli"><button data-rl="${d.id}" ${d==cur?'aria-current="true"':''}>${icon(d)}<span><b>${esc(d.n)}</b><small>${dlN(d)}</small></span></button><div>${rev(d).map(([i,good,bad])=>`<div class="rlo"><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}<p class="by"><a href="${esc(RV.s[i][2])}" target="_blank" rel="noopener">${esc(RV.s[i][0])}「${esc(RV.s[i][1])}」</a> ${esc(RV.s[i][3].replaceAll('-','/'))}更新</p></div>`).join('')}</div></article>`).join('')}</section>`).join(''):'<p class="rvn">条件に合う評価はありません。</p>';$('#rlb').scrollTop=0;
-}
+/* 評価: 攻略サイトの記事へのリンクだけを置く(index.html の #rl)。評価の内容や、評価されている項目の一覧は、要約でも載せない */
 function info(){
-  const v=rev(cur).length;if(!v)rvOn=false;const n=k=>targets().reduce((a,t)=>a+(SRC[t]?.[k]?.length||0),0);
-  $('#ihead').innerHTML=`${icon(cur)}<div><b>${esc(cur.n)}</b><small>${esc(cur.k)}の詳細</small></div><button id="rvb" ${v?`aria-pressed="${rvOn}" aria-label="評価を見る(${v}件)" title="評価 ${v}件"`:'disabled aria-label="評価はまだありません" title="評価はまだありません"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17h-6.5L7 21.5V17H5a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 5 3.5z"/><path class="ln" d="M7 8.5h10M7 12h6.5"/></svg></button>`;
-  $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${!rvOn&&tab==k}" tabindex="${tab==k?0:-1}" id="t-${k}" aria-controls="body"${k.length==1&&!n(k)?' class="no0"':''}>${t}${k.length==1&&n(k)?`<small>${n(k)}</small>`:''}</button>`).join('');
-  $('#body').innerHTML=rvOn?reviews(cur):tab=='perf'?perf(cur):tab=='fx'?effect(cur):tab=='l'?srcTab('l',locs,'落ちている場所はデータにありません。店や敵の欄も見てください。'):tab=='q'?srcTab('q',shops,'売っている店はデータにありません。'):srcTab('m',mons,'落とす敵はデータにありません。');
-  $('#body').scrollTop=0;$('#body').setAttribute('aria-labelledby',rvOn?'rvb':'t-'+tab);
+  const n=k=>targets().reduce((a,t)=>a+(SRC[t]?.[k]?.length||0),0);
+  $('#ihead').innerHTML=`${icon(cur)}<div><b>${esc(cur.n)}</b><small>${esc(cur.k)}の詳細</small></div>`;
+  $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${tab==k}" tabindex="${tab==k?0:-1}" id="t-${k}" aria-controls="body"${k.length==1&&!n(k)?' class="no0"':''}>${t}${k.length==1&&n(k)?`<small>${n(k)}</small>`:''}</button>`).join('');
+  $('#body').innerHTML=tab=='perf'?perf(cur):tab=='fx'?effect(cur):tab=='l'?srcTab('l',locs,'落ちている場所はデータにありません。店や敵の欄も見てください。'):tab=='q'?srcTab('q',shops,'売っている店はデータにありません。'):srcTab('m',mons,'落とす敵はデータにありません。');
+  $('#body').scrollTop=0;$('#body').setAttribute('aria-labelledby','t-'+tab);
 }
 
 /* ツリー: 生産チェーン(材料→今の項目→作れるもの) */
@@ -388,7 +371,7 @@ function show(id){const onMap=!$('#map').hidden,onTree=!$('#tree').hidden,r=mp.r
   rows();save()}
 function go(id){if(!I[id])return;id=I[id].id;show(id);if(unlink(location.hash.slice(1)).id!=id)location.hash=id}
 /* 画面を固定したリンク。#項目--目印-目印… の形で、英数字とハイフンだけを使う(ページの外の住所欄に渡せる文字がこれだけのため)
-   v中央の表示(r,t,m,k) n製法 u強化の段階 f地域 a場所 c色分けの元 d詳細のタブ(vは評価) l表記 oスマホで詳細を開く
+   v中央の表示(r,t,m,k) n製法 u強化の段階 f地域 a場所 c色分けの元 d詳細のタブ l表記 oスマホで詳細を開く
    場所と敵は、データを作り直しても変わらないように、英語名から作った短い記号で表す。リンクから来た設定は、開いた人の保存内容(表記)を書き換えない */
 const PAGE=/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/XBzqyCzLV2ca3tWdHr7aJj', // GitHub Pagesに置いた時は、そこのアドレスを使う
   MV={r:'recipe',t:'tree',m:'map',k:'track'};
@@ -401,12 +384,12 @@ function linkNow(){
   const m=modeNow(),c=mp.ctx,t=['v'+Object.keys(MV).find(k=>MV[k]==m)];
   if(rec)t.push('n'+rec);if(m=='recipe'&&lvNow())t.push('u'+lvNow());
   if(m=='map'){t.push('f'+hid(REG[mp.r].e));if(mp.p>=0)t.push('a'+hid(FI[mp.p].e));if(c?.kind=='mon')t.push('cm'+hid(MO[c.ref].e));else if(c?.kind=='gather')t.push('cg'+c.ref)}
-  t.push('d'+(rvOn?'v':tab[0]=='f'?'e':tab[0]));t.push('l'+LANG[0]);if($('#lko').checked)t.push('o');
+  t.push('d'+(tab[0]=='f'?'e':tab[0]));t.push('l'+LANG[0]);if($('#lko').checked)t.push('o');
   return PAGE+'#'+cur.id+'--'+t.join('-');
 }
 function linkOpen(){
   const m=modeNow(),c=mp.ctx;$('#lko').checked=false;$('#lkm').textContent='';$('#lkcp').textContent='コピー';
-  $('#lkl').innerHTML=[['項目',cur.n],['中央',$(`#mode [data-m=${m}]`).textContent+(m=='recipe'&&lvNow()?`(${lvNow()=='t'?'最大までの合計':lvName(lvNow())})`:'')+(m=='map'?`(${REG[mp.r].n}${mp.p>=0?'の'+FI[mp.p].n:''}${c&&c.kind!='track'?'、'+c.t:''})`:'')],['詳細',rvOn?'評価':TABS.find(t=>t[0]==tab)[1]],['名前の表記',LANG=='en'?'English':'日本語']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  $('#lkl').innerHTML=[['項目',cur.n],['中央',$(`#mode [data-m=${m}]`).textContent+(m=='recipe'&&lvNow()?`(${lvNow()=='t'?'最大までの合計':lvName(lvNow())})`:'')+(m=='map'?`(${REG[mp.r].n}${mp.p>=0?'の'+FI[mp.p].n:''}${c&&c.kind!='track'?'、'+c.t:''})`:'')],['詳細',TABS.find(t=>t[0]==tab)[1]],['名前の表記',LANG=='en'?'English':'日本語']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
 
   $('#lkn').textContent=(m=='track'||m=='map'&&c?.kind=='track'?'追跡リストの中身はリンクに入りません。開いた人のリストが表示されます。':'')+'一覧の検索や絞り込みは、リンクに入りません。';
   $('#lku').value=linkNow();$('#lk').showModal();$('#lkcp').focus();
@@ -417,7 +400,7 @@ async function linkCopy(){
 function applyLink(o){
   if(o.l&&{j:'ja',e:'en'}[o.l]&&{j:'ja',e:'en'}[o.l]!=LANG)setLang({j:'ja',e:'en'}[o.l],false);
   if(cur.R?.[+o.n])rec=+o.n;{const r=cur.R?.[rec];LV[cur.id]=r?.t!='最大まで強化'?0:o.u=='t'?'t':steps(r)[o.u-1]?+o.u:0}
-  const T={p:'perf',e:'fx',l:'l',q:'q',m:'m'};rvOn=o.d=='v';if(T[o.d])tab=T[o.d];recipe();info();
+  const T={p:'perf',e:'fx',l:'l',q:'q',m:'m'};if(T[o.d])tab=T[o.d];recipe();info();
   const m=MV[o.v]||'recipe';
   if(m=='map'){
     const r=byH(REG,o.f),p=o.a?byH(FI,o.a):-1,k=o.c?.slice(1),e=o.c?.[0]=='m'?byH(MO,k):-1,c=e>=0?ctxMon(e):o.c?.[0]=='g'&&SRC[I[k]?.id]?ctxGather(I[k].id):null;
@@ -449,8 +432,7 @@ document.addEventListener('click',e=>{
   else if(s.rec){rec=+s.rec;recipe();info()}
   else if('uk'in s){useK=s.uk;useN=40;recipe()}
   else if('more'in s){useN+=80;recipe()}
-  else if(b.id=='rvb'){rvOn=!rvOn;info();$('#rvb').focus()}
-  else if(s.tab){const o=!b.closest('#tabs'),f=document.activeElement?.closest?.('#tabs');tab=s.tab;rvOn=false;info();save();if(o)view('info');else if(f)$('#tabs [aria-selected=true]').focus()}
+  else if(s.tab){const o=!b.closest('#tabs'),f=document.activeElement?.closest?.('#tabs');tab=s.tab;info();save();if(o)view('info');else if(f)$('#tabs [aria-selected=true]').focus()}
   else if(s.mon)openMap(ctxMon(+s.mon));
   else if(s.gather)openMap(ctxGather(s.gather));
   else if(s.place)openMap(b.closest('#info')?ctxGather(cur.id):b.closest('#track')?ctxTrack():mp.ctx,+s.place);
@@ -462,7 +444,7 @@ document.addEventListener('click',e=>{
   else if(s.tg){Object.assign(F,{q:'',g:'',kind:s.tg,reg:'',mats:[s.of],skill:'',elem:'',sc:'',dl:''});refresh();view('list')}
   else if(s.v)view($('main').dataset.view==s.v?'mid':s.v);
   else if(b.id=='lkbtn'){if(cur)linkOpen()}else if(b.id=='lkx')$('#lk').close();else if(b.id=='lkcp')linkCopy();
-  else if(b.id=='rlbtn'){if(cur)revOpen()}else if(b.id=='rlx')$('#rl').close();else if(s.rl){$('#rl').close();go(s.rl);rvOn=true;info();view('mid')}
+  else if(b.id=='rlbtn')$('#rl').showModal();else if(b.id=='rlx')$('#rl').close();
   else if(b.id=='srcbtn')$('#src').showModal();else if(b.id=='srcx')$('#src').close();
   else if(b.id=='dir'){F.desc=!F.desc;refresh()}
   else if(b.id=='clear'||b.id=='clear2'){noCond();refresh();$('#flt summary').focus()}
@@ -470,7 +452,6 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const i=e.target.id;if(i=='lvs')return setLv(e.target.value,'lvs');
   if(['dl','reg','skill','elem','sc','sort'].includes(i)){F[i]=e.target.value;if(i=='sort')F.desc=!['id','name','nm','wt','fp'].includes(F.sort);refresh()}});
 $('#scrim').addEventListener('click',()=>view('mid'));
-$('#rlq').addEventListener('input',revList);$('#rlk').addEventListener('change',revList);
 $('#lk').addEventListener('click',e=>{if(e.target.id=='lk')e.target.close()});$('#lko').addEventListener('change',()=>{$('#lku').value=linkNow();$('#lkm').textContent=''});$('#lku').addEventListener('focus',e=>e.target.select());
 $('#rl').addEventListener('click',e=>{if(e.target.id=='rl')e.target.close()});
 $('#src').addEventListener('click',e=>{if(e.target.id=='src')e.target.close()});
@@ -484,7 +465,7 @@ document.addEventListener('keydown',e=>{
     if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();return L[Math.max(0,Math.min(L.length-1,i+(e.key=='ArrowDown'?1:-1)))].focus()}
     if((e.key=='ArrowRight'||e.key=='ArrowLeft')&&a.matches('.kc')){e.preventDefault();const k=a.dataset.kind[1];e.key=='ArrowRight'?KO.add(k):KO.delete(k);return kindTree()}
   }
-  if(e.target.closest?.('#tabs')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const i=TABS.findIndex(t=>t[0]==tab);rvOn=false;tab=TABS[(i+(e.key=='ArrowRight'?1:4))%5][0];info();save();$('#tabs [aria-selected=true]').focus()}
+  if(e.target.closest?.('#tabs')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const i=TABS.findIndex(t=>t[0]==tab);tab=TABS[(i+(e.key=='ArrowRight'?1:4))%5][0];info();save();$('#tabs [aria-selected=true]').focus()}
   if(e.key=='Escape'){if(phone.matches&&!$('#src').open&&!$('#rl').open&&!$('#lk').open&&$('main').dataset.view!='mid')view('mid')}if(e.target.closest?.('#rows')&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();const i=rowOf(cur)+(e.key=='ArrowDown'?1:-1),d=shown[i];if(d){go(d.id);const b=$('#rows');if(i*52<b.scrollTop)b.scrollTop=i*52;if((i+1)*52>b.scrollTop+b.clientHeight)b.scrollTop=(i+1)*52-b.clientHeight;$('#rows').focus()}}});
 $('#rows').addEventListener('scroll',rows,{passive:true});
 addEventListener('hashchange',()=>{const{id,o}=unlink(location.hash.slice(1));if(I[id]){if(id!=cur?.id)go(id);if(o)applyLink(o)}});
@@ -493,7 +474,7 @@ const sizeWatch=new ResizeObserver(()=>{if(cur){wire();rows();if(!$('#tree').hid
 const LSEG='<div class="seg" role="group" aria-label="名前の表記"><button data-lang="ja">日本語</button><button data-lang="en">English</button></div>';
 /* 幅360px未満では、左右のボタンをそれぞれ1つのメニューにまとめる。中身は、隠れている元のボタンをそのまま押す */
 const MENU={mlp:()=>[['.pane[data-v=list]',$('main').dataset.view=='list'?'一覧を閉じる':'一覧を開く'],['#favbtn',F.g=='s'?'お気に入りだけの表示をやめる':`お気に入りだけ表示(${fl().filter(x=>I[x]).length}件)`]],
-  mrp:()=>[['.pane[data-v=info]',$('main').dataset.view=='info'?'詳細を閉じる':'詳細を開く'],['#rlbtn','評価の一覧'],['#srcbtn','出典と謝辞']]};
+  mrp:()=>[['.pane[data-v=info]',$('main').dataset.view=='info'?'詳細を閉じる':'詳細を開く'],['#rlbtn','評価の記事'],['#srcbtn','出典と謝辞']]};
 Object.keys(MENU).forEach(k=>$('#'+k).addEventListener('beforetoggle',e=>{if(e.newState=='open'){$('#'+k).innerHTML=MENU[k]().map(([q,t])=>`<button data-px="${esc(q)}">${t}</button>`).join('')+(k=='mrp'?`<div class="lg"><span>名前の表記</span>${LSEG}</div>`:'');langUI()}}));
 // 作品は1つだけなので、題名は表示のみ。上に表記の切り替えが入らない幅では、押すと切り替えが出る
 const gmq=matchMedia('(min-width:360px) and (max-width:760px)');
@@ -505,8 +486,8 @@ gmq.addEventListener('change',()=>{$('#games').hidePopover();gameUI()});
 async function load(){
   $('#game').setAttribute('aria-busy','true');
   try{
-    const x=await Promise.all(['items','sources','skills','monsters','shops','fields','reviews'].map(async f=>{const r=await fetch('data/'+f+'.json');if(!r.ok)throw Error(f+' '+r.status);return r.json()}));
-    let s,f;[D,s,SK,MO,QU,f,RV]=x;REG=f.r;PT=f.t;ND=f.nd;FI=f.p;s.forEach(x=>SRC[x.id]=x);
+    const x=await Promise.all(['items','sources','skills','monsters','shops','fields'].map(async f=>{const r=await fetch('data/'+f+'.json');if(!r.ok)throw Error(f+' '+r.status);return r.json()}));
+    let s,f;[D,s,SK,MO,QU,f]=x;REG=f.r;PT=f.t;ND=f.nd;FI=f.p;s.forEach(x=>SRC[x.id]=x);
     D.forEach((d,i)=>{I[d.id]=d;d.i=i;if(d.g=='s')d.g='a';d.z=norm(d.n+'|'+d.e);if(d.g=='a'&&d.rq){const m=Math.max(...d.rq);if(m)d.mc=d.rq.indexOf(m)}
       new Set((d.R||[]).flatMap(r=>[...r.m.map(m=>m[0]),r.b,r.v].filter(Boolean))).forEach(m=>(USE[m]??=[]).push(d.id))});
     TR=TR.filter(x=>I[x]);FV=FV.filter(x=>I[x]);names();

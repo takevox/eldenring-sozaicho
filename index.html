@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>狭間の素材帳</title>
-<meta name="claude:search" content="エルデンリングと、そのDLC「SHADOW OF THE ERDTREE」の素材、アイテム、装備、魔術、祈祷、遺灰を調べる非公式の3ペイン資料。左の一覧を種類、収録(本編、DLC、追加装備)、地域、必要素材、戦技、属性、能力補正で絞り込み、中央で製作と強化の素材をたどり、右で性能、変質、効果、入手場所、店、落とす敵、評価を見る。地域と場所の模式マップに、入手場所や敵の出る場所を濃淡で表示する。項目を追跡リストに入れると、おすすめの地域、敵、店が出る。見ている画面を固定したリンクも作れる。">
+<meta name="claude:search" content="エルデンリングと、そのDLC「SHADOW OF THE ERDTREE」の素材、アイテム、装備、魔術、祈祷、遺灰を調べる非公式の3ペイン資料。左の一覧を種類、収録(本編、DLC、追加装備)、地域、必要素材、戦技、属性、能力補正で絞り込み、中央で製作と強化の素材をたどり、右で性能、変質、効果、入手場所、店、落とす敵を見る。地域と場所の模式マップに、入手場所や敵の出る場所を濃淡で表示する。項目を追跡リストに入れると、おすすめの地域、敵、店が出る。見ている画面を固定したリンクも作れる。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="app.css"></head><body>
@@ -15,7 +15,7 @@
   <div class="hr">
   <div id="lang"></div>
   <button id="favbtn" aria-pressed="false" aria-label="お気に入りだけ表示"></button>
-  <button id="rlbtn" aria-haspopup="dialog" aria-label="評価の一覧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17h-6.5L7 21.500V17H5a2.5 2.5 0 0 1-2.500-2.500V6A2.500 2.500 0 0 1 5 3.500z"/><path d="M7 8.500h10M7 12h6.500"/></svg><span>評価</span></button>
+  <button id="rlbtn" aria-haspopup="dialog" aria-label="評価の記事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17h-6.5L7 21.500V17H5a2.5 2.5 0 0 1-2.500-2.500V6A2.500 2.500 0 0 1 5 3.500z"/><path d="M7 8.500h10M7 12h6.500"/></svg><span>評価</span></button>
   <button id="srcbtn" aria-haspopup="dialog">出典</button></div>
   <button class="pane" data-v="info" aria-expanded="false" aria-controls="info">詳細<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM14 4v16"/></svg></button>
   <button class="bg" id="mr" popovertarget="mrp" aria-label="詳細と資料のメニュー"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -53,20 +53,19 @@
   <label class="ck"><input type="checkbox" id="lko">スマホの幅では、詳細を開いた状態で表示する</label>
   <label for="lku">リンク</label><div class="lkc"><input id="lku" readonly><button id="lkcp">コピー</button></div><p id="lkm" role="status"></p>
   <p class="note" id="lkn"></p></div></dialog>
-<dialog id="rl" aria-labelledby="rlt"><header><h2 id="rlt">評価の一覧</h2><button id="rlx">閉じる</button></header>
-  <div class="rlc"><div><label for="rlq">名前</label><input id="rlq" type="search" autocomplete="off" placeholder="名前で検索"></div><div><label for="rlk">種類</label><select id="rlk"></select></div><p id="rln" role="status"></p></div>
-  <div id="rlb" tabindex="0" role="region" aria-label="評価"></div></dialog>
+<dialog id="rl" aria-labelledby="rlt"><header><h2 id="rlt">評価の記事</h2><button id="rlx">閉じる</button></header>
+  <div id="rlb"><p>武器などの評価は、攻略サイトの記事で確認してください。このサイトでは、リンクだけを案内しています。</p>
+  <h3>ゲームエイト</h3><ul><li><a href="https://game8.jp/eldenring/443779" target="_blank" rel="noopener">最強武器ランキング</a></li><li><a href="https://game8.jp/eldenring/618901" target="_blank" rel="noopener">DLC最強おすすめ装備</a></li><li><a href="https://game8.jp/eldenring/444336" target="_blank" rel="noopener">最強タリスマン</a></li><li><a href="https://game8.jp/eldenring/444012" target="_blank" rel="noopener">最強遺灰</a></li><li><a href="https://game8.jp/eldenring/441087" target="_blank" rel="noopener">戦技のおすすめ</a></li><li><a href="https://game8.jp/eldenring/623875" target="_blank" rel="noopener">DLCのおすすめ祈祷</a></li></ul>
+  <p class="mut">リンク先は、このサイトとは関係のない外部のページです。</p></div></dialog>
 <dialog id="src" aria-labelledby="srct"><div><header><h2 id="srct">出典と謝辞</h2><button id="srcx">閉じる</button></header>
-  <p class="day"><b>データの調査日: <time datetime="2026-12-27">2026年12月27日</time></b>この日に各出典から集めた内容です。ゲームの更新で、数値が変わっている場合があります。評価の元記事の更新日は、記事ごとに異なります。</p>
+  <p class="day"><b>データの調査日: <time datetime="2026-12-27">2026年12月27日</time></b>この日に各出典から集めた内容です。ゲームの更新で、数値が変わっている場合があります。</p>
   <h3>名称、製作と強化の素材、防具やアイテムの数値</h3><ul><li><a href="https://github.com/EldenRingDatabase/erdb" target="_blank" rel="noopener">ERDB(EldenRingDatabase)</a></li><li><a href="https://github.com/elden-ring-data/msg" target="_blank" rel="noopener">elden-ring-data/msg(本編の日本語名)</a></li><li><a href="https://github.com/ividyon/Impalers-Archive" target="_blank" rel="noopener">Impaler's Archive(DLCの日本語名)</a></li></ul>
   <h3>武器の攻撃力、能力補正、変質</h3><ul><li><a href="https://github.com/ThomasJClark/elden-ring-weapon-calculator" target="_blank" rel="noopener">Elden Ring Weapon Calculator(Thomas J Clark)</a></li></ul>
   <h3>入手場所、店、落とす敵、確率、DLCと追加装備の数値</h3><ul><li><a href="https://eldenring.wiki.gg/" target="_blank" rel="noopener">Elden Ring Wiki(wiki.gg、CC BY-SA 4.0)</a></li><li><a href="data/LICENSE.txt" target="_blank">データの権利表記</a></li></ul><p class="mut">英語の文章から、場所、入手方法、個数、目印だけを自動で取り出しました。抜けや取り違えがありえます。くわしい行き方は、「場所」などの欄の下にあるリンクから元のページを見てください。</p>
-  <h3>「評価」の要約の元記事</h3><ul><li><a href="https://game8.jp/eldenring/443779" target="_blank" rel="noopener">ゲームエイト 最強武器ランキング</a></li><li><a href="https://game8.jp/eldenring/618901" target="_blank" rel="noopener">ゲームエイト DLC最強おすすめ装備</a></li><li><a href="https://game8.jp/eldenring/444336" target="_blank" rel="noopener">ゲームエイト 最強タリスマン</a></li><li><a href="https://game8.jp/eldenring/444012" target="_blank" rel="noopener">ゲームエイト 最強遺灰</a></li><li><a href="https://game8.jp/eldenring/441087" target="_blank" rel="noopener">ゲームエイト 戦技のおすすめ</a></li><li><a href="https://game8.jp/eldenring/623875" target="_blank" rel="noopener">ゲームエイト DLCのおすすめ祈祷</a></li></ul><p class="mut">それぞれの記事の更新日は、詳細の名前の右端にある吹き出しから見られます。</p>
   <h3>謝辞</h3>
   <p class="thx">「ELDEN RING」を生み出した株式会社フロム・ソフトウェアと、株式会社バンダイナムコエンターテインメントに、心より感謝します。</p>
   <p class="thx">膨大なゲームデータと入手場所を整理し、公開しているElden Ring Wiki、ERDB、elden-ring-data、Impaler's Archive、Elden Ring Weapon Calculatorの作者と協力者の皆さまに感謝します。この資料の大部分は、その成果に支えられています。</p>
-  <p class="thx">評価で参考にした、ゲームエイトの運営者と執筆者の皆さまにも感謝します。</p>
   <p class="mut">上記の各社・各サイトとの提携や、公認を受けたものではありません。</p>
-  <p class="mut">個人が作った非公式の資料です。評価と効果の説明は独自の要約、マップは独自の模式図です。要約では省いた内容があるため、くわしくはリンク先の元のページで確認してください。ゲームの名称、文章、内容の権利は、株式会社フロム・ソフトウェアと株式会社バンダイナムコエンターテインメントにあります。</p>
+  <p class="mut">個人が作った非公式の資料です。効果の説明は独自の要約、マップは独自の模式図です。要約では省いた内容があるため、くわしくはリンク先の元のページで確認してください。ゲームの名称、文章、内容の権利は、株式会社フロム・ソフトウェアと株式会社バンダイナムコエンターテインメントにあります。</p>
   <p class="thx own">データに間違いがある可能性があります。気づいたら直すかもしれません。</p></div></dialog>
 <script src="app.js"></script></body></html>

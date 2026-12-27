@@ -1,4 +1,4 @@
-# データを作り直すスクリプト。元データを _src/ に置いて、 python3 build.py && python3 build_reviews.py を実行する。
+# データを作り直すスクリプト。元データを _src/ に置いて、 python3 build.py を実行する。
 #   _src/er110/     ERDB の本編のデータ(CSV)
 #   _src/dl/msg/    elden-ring-data/msg の ja.json と en.json
 #   _src/dl/dlc/    Impaler's Archive のDLCの文章(日本語と英語のXML)
