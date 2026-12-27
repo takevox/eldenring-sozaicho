@@ -40,7 +40,7 @@ function autoT(){AT=new Map;tl().forEach(t=>{const d=I[t];if(d&&gear(d))(d.R||[]
 const seen=id=>isT(id)||AT.has(id);
 const why=id=>AT.has(id)?AT.get(id).map(([t,n])=>`${I[t].n}に×${n}`).join('、'):'';
 function toggleT(id){id=cn(id);TR=isT(id)?tl().filter(x=>x!=id):[...tl(),id];try{localStorage.setItem('er-track',JSON.stringify(TR))}catch{}
-  autoT();tcount();if(F.g=='t'){const y=$('#rows').scrollTop;filter();$('#rows').scrollTop=y}rows();if(!$('#track').hidden)track();const b=$('#tbtn');if(b)b.outerHTML=tbtn(cur);const w=$('#why');if(w)w.outerHTML=whyRow(cur)}
+  autoT();tcount();if(F.g=='t'){const y=$('#rows').scrollTop;filter();$('#rows').scrollTop=y}rows();if(!$('#track').hidden)track();const b=$('#tbtn');if(b){const f=document.activeElement==b;b.outerHTML=tbtn(cur);if(f)$('#tbtn').focus()}const w=$('#why');if(w)w.outerHTML=whyRow(cur)}
 /* お気に入り。追跡とは別の、すぐ開くためのしおり */
 let FV=[];try{FV=JSON.parse(localStorage.getItem('er-fav')||'[]');if(!Array.isArray(FV))FV=[]}catch{}
 const fl=()=>FV,isF=id=>FV.includes(cn(id));
@@ -52,7 +52,7 @@ function toggleF(id){id=cn(id);const had=document.activeElement?.id=='fbtn';FV=i
 // 他の条件を外して、お気に入りを全部出す。もう一度押すと全部の一覧に戻る
 function favs(){const open=$('main').dataset.view=='list'||!matchMedia('(max-width:640px)').matches,on=F.g=='s'&&open;noCond();F.g=on?'':'s';refresh();if(!on)view('list')}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3.2"/></svg>';
-const tbtn=d=>`<button id="tbtn" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''}>${EYE}${isT(d.id)?'追跡中':AT.has(d.id)?'自動で追跡中':'追跡する'}</button>`;
+const tbtn=d=>{const t=isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(素材として自動で追跡中)':'追跡リストに入れる';return`<button id="tbtn" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} aria-label="${t}" title="${t}">${EYE}</button>`};
 const whyRow=d=>`<p class="unl" id="why"${AT.has(d.id)?'':' hidden'}><span>追跡中の項目に使う素材</span>${AT.has(d.id)?AT.get(d.id).map(([t,n])=>link(t)+' ×'+n).join('、'):''}</p>`;
 const tcount=()=>{const n=new Set([...tl().filter(x=>I[x]),...AT.keys()]).size;['#grp [data-g=t]','#mode [data-m=track]'].forEach(s=>$(s).textContent='追跡'+(n?' '+n:''))};
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/\s+/g,'');
@@ -118,7 +118,7 @@ const noCond=()=>{Object.assign(F,{q:'',kind:'',reg:'',mats:[],skill:'',elem:'',
 const DIR={id:['図鑑順','逆順'],get name(){return LANG=='en'?['A→Z','Z→A']:['あ→ん','ん→あ']}};
 function rows(){
   const b=$('#rows'),a=Math.max(0,(b.scrollTop/52|0)-4),n=(b.clientHeight/52|0)+10;
-  $('#pad').innerHTML=shown.slice(a,a+n).map((d,i)=>`<div class="row" style="top:${(a+i)*52}px" aria-current="${d==cur}"><button class="rowb" data-go="${d.id}">${icon(d)}<span><b>${isF(d.id)?'<i class="fm" title="お気に入り">★</i>':''}${esc(d.n)}</b><small>${gb(d)}${esc(d.k)}${rev(d).length?'・評価':''}${MQ.has(d.id)&&!(F.qn&&d.z.includes(norm(F.q)))?'・素材: '+esc(I[MQ.get(d.id)].n):''}${F.g=='t'&&AT.has(d.id)?'・'+esc(why(d.id)):''}</small></span><em>${esc(side(d))}</em></button>${F.g=='s'?`<button class="eye star" data-fv="${d.id}" aria-pressed="true" aria-label="${esc(d.n)}をお気に入りから外す">${STAR}</button>`:`<button class="eye" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} title="${esc(!isT(d.id)&&AT.has(d.id)?'追跡中の項目に使う素材: '+why(d.id):'')}" aria-label="${esc(d.n)}を${isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(素材として追跡中)':'追跡リストに入れる'}">${EYE}</button>`}</div>`).join('')||(`<p>${F.g=='s'&&!fl().length?'お気に入りはまだありません。項目を開いて、名前の横の星を押すと、ここに並びます。':F.g=='t'&&!tl().length?'追跡リストは空です。項目を開いて「追跡する」を押すと、ここに並びます。':'条件に合う項目がありません。'}</p>`+(F.g=='t'&&!tl().length||F.g=='s'&&!fl().length||!$('#chips button')?'':'<button id="clear2">条件をすべて解除</button>'));if(!shown.length)$('#pad').innerHTML=`<div class="none">${$('#pad').innerHTML}</div>`;
+  $('#pad').innerHTML=shown.slice(a,a+n).map((d,i)=>`<div class="row" style="top:${(a+i)*52}px" aria-current="${d==cur}"><button class="rowb" data-go="${d.id}">${icon(d)}<span><b>${isF(d.id)?'<i class="fm" title="お気に入り">★</i>':''}${esc(d.n)}</b><small>${gb(d)}${esc(d.k)}${rev(d).length?'・評価':''}${MQ.has(d.id)&&!(F.qn&&d.z.includes(norm(F.q)))?'・素材: '+esc(I[MQ.get(d.id)].n):''}${F.g=='t'&&AT.has(d.id)?'・'+esc(why(d.id)):''}</small></span><em>${esc(side(d))}</em></button>${F.g=='s'?`<button class="eye star" data-fv="${d.id}" aria-pressed="true" aria-label="${esc(d.n)}をお気に入りから外す">${STAR}</button>`:`<button class="eye" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} title="${esc(!isT(d.id)&&AT.has(d.id)?'追跡中の項目に使う素材: '+why(d.id):'')}" aria-label="${esc(d.n)}を${isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(素材として追跡中)':'追跡リストに入れる'}">${EYE}</button>`}</div>`).join('')||(`<p>${F.g=='s'&&!fl().length?'お気に入りはまだありません。項目を開いて、名前の横の星を押すと、ここに並びます。':F.g=='t'&&!tl().length?'追跡リストは空です。項目を開いて、名前の横の目のアイコンを押すと、ここに並びます。':'条件に合う項目がありません。'}</p>`+(F.g=='t'&&!tl().length||F.g=='s'&&!fl().length||!$('#chips button')?'':'<button id="clear2">条件をすべて解除</button>'));if(!shown.length)$('#pad').innerHTML=`<div class="none">${$('#pad').innerHTML}</div>`;
 }
 function controls(){
   $$('#grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==(F.g=='a'?'s':F.g)&&F.g!='s'));$('#favbtn').setAttribute('aria-pressed',F.g=='s');
@@ -132,9 +132,9 @@ const refresh=()=>{controls();filter();save()};
 /* レシピ */
 const node=(id,x='',c='')=>`<button class="node ${c}" data-go="${id}">${icon(I[id])}<span>${esc(I[id].n)}${x}${gb(I[id])}</span></button>`;
 const hasSrc=id=>['l','m','q'].some(k=>SRC[id]?.[k]?.length),haveSrc=id=>['l','q','m'].find(k=>SRC[id]?.[k]?.length);
-// スマートフォンだけに出す、カードの一番下のアクション。カードが長い間は、画面の下に付いて見える。広い画面では、横に詳細パネルが出ているので要らない
-const side3=d=>{const t=haveSrc(d.id),m=subjects().length,b=(a,on,l,no,p,x)=>`<button ${a}${on?'':' disabled'} aria-label="${on?l:no}" title="${on?l:no}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${x}</button>`;
-  return`${b('data-tab="perf"',1,'詳細を見る','','M4 4h16v16H4zM14 4v16','詳細')}${b(`data-tab="${t}"`,t,'入手先を見る','入手先の情報はありません','M12 3v11M7.500 9.500L12 14l4.500-4.500M4 14v6h16v-6','入手先')}${b('data-m="map"',m,'マップで見る','マップに出せる場所はありません','M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14','マップ')}`};
+// カードの一番下のアクション行。ph の付いたものはスマートフォンだけに出す(広い画面では、横に詳細パネルが出ているので要らない)。スマートフォンでは、カードが長い間は画面の下に付いて見える
+const side3=(d,u)=>{const t=haveSrc(d.id),m=subjects().length,b=(a,on,l,no,p,x,c='ph')=>`<button class="${c}" ${a}${on?'':' disabled'} aria-label="${on?l:no}" title="${on?l:no}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${x}</button>`;
+  return`${b('data-tab="perf"',1,'詳細を見る','','M4 4h16v16H4zM14 4v16','詳細')}${b(`data-tab="${t}"`,t,'入手先を見る','入手先の情報はありません','M12 3v11M7.500 9.500L12 14l4.500-4.500M4 14v6h16v-6','入手先')}${b('data-m="map"',m,'マップで見る','マップに出せる場所はありません','M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14','マップ')}${u?b(`data-mat="${d.id}"`,1,'一覧をこの素材で絞り込む','','M4 5h16l-6 7.500V19l-4-2v-4.500z','<span><i>一覧をこの素材で</i>絞り込む</span>',''):''}`};
 const RT={'製作':['製作に必要な素材','製作'],'最大まで強化':['最大までに必要なもの','強化'],'追憶と交換':['交換に必要なもの','交換'],'仕立て直し':['仕立て直す前の防具','仕立て直し']};
 const need=(id,n,s)=>`<button data-go="${id}">${icon(I[id])}<span><b>${esc(I[id].n)}</b><small>${gb(I[id])}${esc(s||I[id].k)}</small></span><em>${n?'×'+n:''}</em></button>`;
 const useT=(d,u)=>{const r=I[u].R.find(r=>r.m.some(m=>m[0]==d.id));return r?` <b>×${r.m.find(m=>m[0]==d.id)[1]}</b>`:` <small>${I[u].R[0].b==d.id?'作り方が載っている':'容器に使う'}</small>`};
@@ -154,14 +154,13 @@ function recipe(){
   const par=l?lvNode(l-1):r?.t=='仕立て直し'?r.m.map(m=>node(m[0],'','par')).join(''):'',nx=one&&!top?lvNode(l+1):'';
   $('#recipe').innerHTML=`<svg id="wire" aria-hidden="true"></svg>
   ${par?`<div class="top"><h3>${l?'1つ前の段階':RT[r.t][0]}</h3><div class="nodes" id="up">${par}</div></div>`:''}
-  <article class="card" id="card"><header>${icon(d)}<h2>${esc(d.n)}${l?` ＋${l}`:''}</h2>${fbtn(d)}${tbtn(d)}</header>
+  <article class="card" id="card"><header>${icon(d)}<h2>${esc(d.n)}${l?` ＋${l}`:''}</h2><div class="hb">${tbtn(d)}${fbtn(d)}</div></header>
   <dl class="spec"><div><dt>種類</dt><dd>${esc(d.k)}</dd></div><div>${d.wt!=null?`<dt>重量</dt><dd>${wt(d.wt)}</dd>`:d.fp?`<dt>消費FP</dt><dd>${fp0(d)??'—'}</dd>`:`<dt>所持数</dt><dd>${d.carry||'—'}</dd>`}</div><div><dt>収録</dt><dd${d.dl?' class="gr"':''}>${dlN(d)}</dd></div></dl>
   ${d.ori?`<p class="unl"><span>最初から持つ素性</span><b>${d.ori.map(esc).join('、')}</b></p>`:''}${whyRow(d)}${d.x?'<p class="unl"><span>補足</span>日本語名が元データにないため、英語名で表示しています。</p>':''}
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${RT[x.t][1]}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
   ${up?lvPick(d,S,lv):''}${top?'<p>これ以上は強化できません。</p>':''}${r?`${ms.length?`<section class="need"><h4>${one?`＋${l+1}にするのに必要なもの`:RT[r.t][0]}<span>素材${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}${up?runeRow(d.rc&&(one?d.rc[l]:d.rc.reduce((a,b)=>a+b,0))):r.rn?runeRow(r.rn):''}</section>`:''}${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${up?(top?'':upRes(d,l,one?l+1:S.length))+(one?'':`<section class="need stp${d.al?' at':''}"><h4>段階ごとの内訳<span>押すと、その段階を表示</span></h4><div class="sh"><span>段階</span><span>必要なもの</span>${d.al?'<span>攻撃力</span>':''}</div>${S.map(([id,n],i)=>`<button data-lv="${i}" aria-label="＋${i+1}にするのに必要なものを表示"><b>＋${i+1}</b><span>${esc(I[id].n)} ×${n}${d.rc?`<small>${d.rc[i].toLocaleString()}ルーン</small>`:''}</span>${d.al?`<em>${d.al[i+1]}</em>`:''}</button>`).join('')}</section>`):r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
     :`<p>${esc(noRecipe(d))}</p>`}
-  ${use.length?`<div class="act"><button data-mat="${d.id}">一覧をこの素材で絞り込む</button></div>`:''}
-  <div class="sd" role="group" aria-label="この項目の操作">${side3(d)}</div></article>
+  <div class="sd${use.length?'':' ph'}" role="group" aria-label="この項目の操作">${side3(d,use.length)}</div></article>
   ${nx?`<div class="below"><h3>次の段階</h3><div class="nodes" id="down">${nx}</div></div>`:''}
   ${use.length?`<div class="below"><h3>これを使うもの ${use.length}件</h3><div class="filt" ${ks.length<2?'hidden':''}><button data-uk="" aria-pressed="${!useK}">すべて</button>${ks.map(k=>`<button data-uk="${esc(k)}" aria-pressed="${k==useK}">${esc(k)} ${use.filter(u=>I[u].k==k).length}</button>`).join('')}</div><div class="nodes"${nx?'':' id="down"'}>${ul.slice(0,useN).map(u=>node(u,useT(d,u))).join('')}</div>${ul.length>useN?`<button class="more" data-more>さらに表示(残り ${ul.length-useN}件)</button>`:''}</div>`:nx?'':'<div class="below"><h3>これを使うレシピはデータにありません</h3></div>'}`;
   wire();
@@ -353,7 +352,7 @@ function ctxTrack(){
 }
 function track(){
   const T=tl().filter(x=>I[x]),el=$('#track');
-  if(!T.length){el.innerHTML='<h2>追跡リスト</h2><p>まだ何も入っていません。素材、アイテム、装備を開いて「追跡する」を押すと、集めるのに向いた地域、敵、店をここに出します。</p>';return}
+  if(!T.length){el.innerHTML='<h2>追跡リスト</h2><p>まだ何も入っていません。素材、アイテム、装備を開いて、名前の横の目のアイコンを押すと、集めるのに向いた地域、敵、店をここに出します。</p>';return}
   const N=needs(),fs=recPlaces(N),none=[...N.keys()].filter(i=>!hasSrc(i)),em={},sm={};
   for(const id of N.keys()){(SRC[id]?.m||[]).forEach(x=>(em[x[0]]??=[]).push([id,x[1],x[2]]));(SRC[id]?.q||[]).forEach(x=>(sm[x[0]]??=[]).push([id,x]))}
   const E=Object.entries(em).map(([m,a])=>({m:+m,a:a.sort((x,y)=>(y[1]||0)-(x[1]||0)),v:a.reduce((s,x)=>s+.3+(x[1]||10)/100,0)})).sort((a,b)=>b.v-a.v),S=Object.entries(sm).sort((a,b)=>b[1].length-a[1].length);
