@@ -142,17 +142,21 @@ function lvPick(d,S,l){return`<div class="lv"><label for="lvs">強化の段階</
 function setLv(l,f){LV[cur.id]=l;recipe();const x=f&&$('#'+f);if(x)(x.disabled?$('#lvs'):x).focus({preventScroll:true})}
 function recipe(){
   const d=cur,R=d.R||[],r=R[rec]||null,use=USE[d.id]||[];
-  const ks=[...new Set(use.map(u=>I[u].k))],ul=use.filter(u=>!useK||I[u].k==useK),up=r?.t=='最大まで強化',S=up?steps(r):[],l=up?LV[d.id]||0:0,ms=l?[S[l-1]]:r?.m;
+  const ks=[...new Set(use.map(u=>I[u].k))],ul=use.filter(u=>!useK||I[u].k==useK),up=r?.t=='最大まで強化',S=up?steps(r):[],l=up?LV[d.id]||0:0,ms=l?[S[l-1]]:r?.t=='仕立て直し'?[]:r?.m;
+  // 元になる装備はカードの上、その先はカードの下、素材はカードの中だけに出す。強化は、1つ前と1つ先の段階を元と先として扱う
+  const lvNode=x=>`<button class="node par" data-lv="${x}">${icon(d)}<span>${esc(d.n)} ${x?'＋'+x:'(強化前)'}</span></button>`;
+  const par=l?lvNode(l-1):r?.t=='仕立て直し'?r.m.map(m=>node(m[0],'','par')).join(''):'',nx=l&&l<S.length?lvNode(l+1):'';
   $('#recipe').innerHTML=`<svg id="wire" aria-hidden="true"></svg>
-  <div class="top"><h3>${l?`＋${l}にする素材`:r?RT[r.t][0]:'レシピなし'}</h3><div class="nodes" id="up">${r?ms.map(m=>node(m[0],` <b>×${m[1]}</b>`)).join(''):''}</div></div>
+  ${par?`<div class="top"><h3>${l?'強化する前':RT[r.t][0]}</h3><div class="nodes" id="up">${par}</div></div>`:''}
   <article class="card" id="card"><header>${icon(d)}<h2>${esc(d.n)}${l?` ＋${l}`:''}</h2>${fbtn(d)}${tbtn(d)}</header>
   <dl class="spec"><div><dt>種類</dt><dd>${esc(d.k)}</dd></div><div>${d.wt!=null?`<dt>重量</dt><dd>${wt(d.wt)}</dd>`:d.fp?`<dt>消費FP</dt><dd>${fp0(d)??'—'}</dd>`:`<dt>所持数</dt><dd>${d.carry||'—'}</dd>`}</div><div><dt>収録</dt><dd${d.dl?' class="gr"':''}>${dlN(d)}</dd></div></dl>
   ${d.ori?`<p class="unl"><span>最初から持つ素性</span><b>${d.ori.map(esc).join('、')}</b></p>`:''}${whyRow(d)}${d.x?'<p class="unl"><span>補足</span>日本語名が元データにないため、英語名で表示しています。</p>':''}
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${RT[x.t][1]}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
-  ${up?lvPick(d,S,l):''}${r?`<section class="need"><h4>${l?`＋${l-1}から＋${l}にする素材`:RT[r.t][0]}<span>${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}</section>${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${l?`<p class="mut">${lvN(d,l)}${d.rc?'':(d.al?'。':'')+'ルーンの数は元データにありません。'}</p>`:up?`<p class="mut">＋${S.length}まで上げる時の合計です。${d.rc?`ほかに${d.rc.reduce((a,b)=>a+b,0).toLocaleString()}ルーンが必要です。`:'ほかにルーンが必要です。'}</p><section class="need stp"><h4>段階ごとの素材<span>押すと、その段階だけを表示</span></h4>${S.map(([id,n],i)=>`<button data-lv="${i+1}"><b>＋${i+1}</b><span>${esc(I[id].n)}<small>${lvN(d,i+1)}</small></span><em>×${n}</em></button>`).join('')}</section>`:r.rn?`<p class="mut">交換には${r.rn.toLocaleString()}ルーンも必要です。</p>`:r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
+  ${up?lvPick(d,S,l):''}${r?`${ms.length?`<section class="need"><h4>${l?`${l>1?`＋${l-1}`:"強化前"}から＋${l}にする素材`:RT[r.t][0]}<span>${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}</section>`:''}${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${l?`<p class="mut">${lvN(d,l)}${d.rc?'':(d.al?'。':'')+'ルーンの数は元データにありません。'}</p>`:up?`<p class="mut">＋${S.length}まで上げる時の合計です。${d.rc?`ほかに${d.rc.reduce((a,b)=>a+b,0).toLocaleString()}ルーンが必要です。`:'ほかにルーンが必要です。'}</p><section class="need stp"><h4>段階ごとの素材<span>押すと、その段階だけを表示</span></h4>${S.map(([id,n],i)=>`<button data-lv="${i+1}"><b>＋${i+1}</b><span>${esc(I[id].n)}<small>${lvN(d,i+1)}</small></span><em>×${n}</em></button>`).join('')}</section>`:r.rn?`<p class="mut">交換には${r.rn.toLocaleString()}ルーンも必要です。</p>`:r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
     :`<p>${esc(noRecipe(d))}</p>`}
   <div class="act">${haveSrc(d.id)?`<button data-tab="${haveSrc(d.id)}">入手先を見る</button>`:''}${use.length?`<button data-mat="${d.id}">一覧をこの素材で絞り込む</button>`:''}${subjects().length?'<button data-m="map">マップで見る</button>':''}</div></article>
-  ${use.length?`<div class="below"><h3>これを使うもの ${use.length}件</h3><div class="filt" ${ks.length<2?'hidden':''}><button data-uk="" aria-pressed="${!useK}">すべて</button>${ks.map(k=>`<button data-uk="${esc(k)}" aria-pressed="${k==useK}">${esc(k)} ${use.filter(u=>I[u].k==k).length}</button>`).join('')}</div><div class="nodes" id="down">${ul.slice(0,useN).map(u=>node(u,useT(d,u))).join('')}</div>${ul.length>useN?`<button class="more" data-more>さらに表示(残り ${ul.length-useN}件)</button>`:''}</div>`:'<div class="below"><h3>これを使うレシピはデータにありません</h3></div>'}`;
+  ${nx?`<div class="below"><h3>次の段階</h3><div class="nodes" id="down">${nx}</div></div>`:''}
+  ${use.length?`<div class="below"><h3>これを使うもの ${use.length}件</h3><div class="filt" ${ks.length<2?'hidden':''}><button data-uk="" aria-pressed="${!useK}">すべて</button>${ks.map(k=>`<button data-uk="${esc(k)}" aria-pressed="${k==useK}">${esc(k)} ${use.filter(u=>I[u].k==k).length}</button>`).join('')}</div><div class="nodes"${nx?'':' id="down"'}>${ul.slice(0,useN).map(u=>node(u,useT(d,u))).join('')}</div>${ul.length>useN?`<button class="more" data-more>さらに表示(残り ${ul.length-useN}件)</button>`:''}</div>`:nx?'':'<div class="below"><h3>これを使うレシピはデータにありません</h3></div>'}`;
   wire();
 }
 const noRecipe=d=>d.mx===0||d.s1?'この武器は強化できません。':d.g=='e'?'製作や強化はできない項目です。':d.g=='s'?'製作や強化はできない項目です。':'製作では作れません。';
@@ -434,7 +438,7 @@ document.addEventListener('click',e=>{
   else if(s.mat){if(!F.mats.includes(s.mat))F.mats.push(s.mat);F.g='';F.kind='';F.q='';refresh();view('list')}
   else if(b.id=='qn'||b.id=='qm'){const o=b.id=='qn'?'qm':'qn';F[b.id]=!F[b.id];if(!F[b.id])F[o]=true;refresh()} // 両方OFFだと何も探せないので、もう一方をONにする
   else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',reg:'',mats:[],skill:s.sk,elem:'',sc:'',dl:''});refresh();view('list')}
-  else if(s.lv!=null)setLv(+s.lv,b.id);
+  else if(s.lv!=null)setLv(+s.lv,b.id||'lvs');
   else if(s.rec){rec=+s.rec;recipe();info()}
   else if('uk'in s){useK=s.uk;useN=40;recipe()}
   else if('more'in s){useN+=80;recipe()}
