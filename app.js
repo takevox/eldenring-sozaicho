@@ -159,8 +159,8 @@ function recipe(){
   <dl class="spec"><div><dt>種類</dt><dd>${esc(d.k)}</dd></div><div>${d.wt!=null?`<dt>重量</dt><dd>${wt(d.wt)}</dd>`:d.fp?`<dt>消費FP</dt><dd>${fp0(d)??'—'}</dd>`:`<dt>所持数</dt><dd>${d.carry||'—'}</dd>`}</div><div><dt>収録</dt><dd${d.dl?' class="gr"':''}>${dlN(d)}</dd></div></dl>
   ${d.ori?`<p class="unl"><span>最初から持つ素性</span><b>${d.ori.map(esc).join('、')}</b></p>`:''}${whyRow(d)}${d.x?'<p class="unl"><span>補足</span>日本語名が元データにないため、英語名で表示しています。</p>':''}
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${RT[x.t][1]}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
-  ${up?lvPick(d,S,lv):''}${top?'<p>これ以上は強化できません。</p>':''}${r?`${ms.length?`<section class="need"><h4>${one?`＋${l+1}にするのに必要なもの`:RT[r.t][0]}<span>素材${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}${up?runeRow(d.rc&&(one?d.rc[l]:d.rc.reduce((a,b)=>a+b,0))):r.rn?runeRow(r.rn):''}</section>`:''}${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${up?(top?'':upRes(d,l,one?l+1:S.length))+(one?'':`<section class="need stp${d.al?' at':''}"><h4>段階ごとの内訳<span>押すと、その段階を表示</span></h4><div class="sh"><span>段階</span><span>必要なもの</span>${d.al?'<span>攻撃力</span>':''}</div>${S.map(([id,n],i)=>`<button data-lv="${i}" aria-label="＋${i+1}にするのに必要なものを表示"><b>＋${i+1}</b><span>${esc(I[id].n)} ×${n}${d.rc?`<small>${d.rc[i].toLocaleString()}ルーン</small>`:''}</span>${d.al?`<em>${d.al[i+1]}</em>`:''}</button>`).join('')}</section>`):r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
-    :`<p>${esc(noRecipe(d))}</p>`}
+  ${up?lvPick(d,S,lv):''}${top?nt('これ以上は強化できません。'):''}${r?`${ms.length?`<section class="need"><h4>${one?`＋${l+1}にするのに必要なもの`:RT[r.t][0]}<span>素材${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}${up?runeRow(d.rc&&(one?d.rc[l]:d.rc.reduce((a,b)=>a+b,0))):r.rn?runeRow(r.rn):''}</section>`:''}${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${up?(top?'':upRes(d,l,one?l+1:S.length))+(one?'':`<section class="need stp${d.al?' at':''}"><h4>段階ごとの内訳<span>押すと、その段階を表示</span></h4><div class="sh"><span>段階</span><span>必要なもの</span>${d.al?'<span>攻撃力</span>':''}</div>${S.map(([id,n],i)=>`<button data-lv="${i}" aria-label="＋${i+1}にするのに必要なものを表示"><b>＋${i+1}</b><span>${esc(I[id].n)} ×${n}${d.rc?`<small>${d.rc[i].toLocaleString()}ルーン</small>`:''}</span>${d.al?`<em>${d.al[i+1]}</em>`:''}</button>`).join('')}</section>`):r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
+    :nt(esc(noRecipe(d)))}
   <div class="sd${use.length?'':' ph'}" role="group" aria-label="この項目の操作">${side3(d,use.length)}</div></article>
   ${nx?`<div class="below"><h3>次の段階</h3><div class="nodes" id="down">${nx}</div></div>`:''}
   ${use.length?`<div class="below"><h3>これを使うもの ${use.length}件</h3><div class="filt" ${ks.length<2?'hidden':''}><button data-uk="" aria-pressed="${!useK}">すべて</button>${ks.map(k=>`<button data-uk="${esc(k)}" aria-pressed="${k==useK}">${esc(k)} ${use.filter(u=>I[u].k==k).length}</button>`).join('')}</div><div class="nodes"${nx?'':' id="down"'}>${ul.slice(0,useN).map(u=>node(u,useT(d,u))).join('')}</div>${ul.length>useN?`<button class="more" data-more>さらに表示(残り ${ul.length-useN}件)</button>`:''}</div>`:nx?'':'<div class="below"><h3>これを使うレシピはデータにありません</h3></div>'}`;
@@ -182,18 +182,20 @@ const grid=(h,R)=>`<table class="gt"><thead><tr><th></th>${h.map(x=>`<th class="
 // 詳細のカード。tiles は見出しと大きな数値の組、pc は見出しと中身、sec は見出しの線、fc は名前・中身・下のアクション
 const tiles=a=>`<dl class="tiles">${a.filter(x=>x).map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const pc=(t,b)=>b?`<section class="pc"><h3>${t}</h3><div>${b}</div></section>`:'';
+// 注釈: データではない説明や「データなし」の知らせ。カードと見分けられるように、枠を付けず黄色系の背景で出す
+const nt=(b,act='')=>`<div class="nt"><p>${b}</p>${act}</div>`;
 const sec=(t,b)=>`<section class="fsec"><h3 class="ln">${t}</h3>${b}</section>`;
 const fc=(t,b,act='')=>`<article class="pc">${t?`<h4>${t}</h4>`:''}<div>${b}</div>${act?`<div class="pa">${act}</div>`:''}</article>`;
 function perf(d){
   let h='';const money=x=>x?x.toLocaleString()+' ルーン':null,s5=STN.map(x=>x[0]);
   if(d.s1!=null){
     const t=ATN.map((n,i)=>[n,i]).filter(([,i])=>d.a0[i]||d.a1[i]);
-    h=tiles([d.mx&&['攻撃力<br>強化前',d.a0.reduce((a,b)=>a+b,0)],[`攻撃力<br>${d.mx?'＋'+d.mx:'強化なし'}`,d.at],['重量',wt(d.wt??0)]])+`<p class="mut">能力値による上乗せを含まない、基礎の値です。</p>`
+    h=tiles([d.mx&&['攻撃力<br>強化前',d.a0.reduce((a,b)=>a+b,0)],[`攻撃力<br>${d.mx?'＋'+d.mx:'強化なし'}`,d.at],['重量',wt(d.wt??0)]])+nt('能力値による上乗せを含まない、基礎の値です。')
     +(t.length?pc('攻撃力の内訳',grid(t.map(x=>x[0]),d.mx?[['強化前',t.map(x=>d.a0[x[1]])],['＋'+d.mx,t.map(x=>d.a1[x[1]])]]:[['攻撃力',t.map(x=>d.a1[x[1]])]])):'')
     +pc('能力値',grid(s5,[['必要',d.rq],...(d.mx?[['補正(強化前)',[...d.s0]],['補正(＋'+d.mx+')',[...d.s1]]]:[['補正',[...d.s1]]])]))
-    +pc('そのほか',kv([['状態異常',d.el?.filter(e=>STAT.includes(e[0])).map(e=>`${e[0]} ${e[1]}`).join('、')],['致命',d.cr],['戦技',d.sk?.map(s=>esc(SK[s[0]].n)).join('、')],['戦技の消費FP',d.sk&&d.fp!=null?fpT(d.fp):null],['売値',money(d.sell)]]));
+    +pc('そのほか',kv([['状態異常',d.el?.filter(e=>STAT.includes(e[0])).map(e=>`<span data-t>${e[0]}</span> ${e[1]}`).join('、')],['致命',d.cr],['戦技',d.sk?.map(s=>esc(SK[s[0]].n)).join('、')],['戦技の消費FP',d.sk&&d.fp!=null?fpT(d.fp):null],['売値',money(d.sell)]]));
     if(d.gd)h+=pc('ガード時のカット率(強化前)',grid(ATN,[['カット率',d.gd.slice(0,5).map(x=>Math.round(x))]])+kv([['ガード強度',d.gd[5]]]));
-    if(d.af)h+=pc('戦灰で変質した時(＋25)',`<table class="gt"><thead><tr><th>変質</th><th class="num">攻撃</th>${s5.map(x=>`<th class="num">${x}</th>`).join('')}</tr></thead><tbody>${d.af.map(([k,a,s,z])=>`<tr><th>${AFN[k]}${z.length?`<br><span class="mut">${z.map(e=>e.join('')).join(' ')}</span>`:''}</th><td class="num">${a}</td>${[...s].map(x=>`<td class="num">${x=='-'?'<span class="mut">–</span>':x}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
+    if(d.af)h+=pc('戦灰で変質した時(＋25)',`<table class="gt" data-af><thead><tr><th>変質</th><th class="num">攻撃</th>${s5.map(x=>`<th class="num">${x}</th>`).join('')}</tr></thead><tbody>${d.af.map(([k,a,s,z])=>`<tr><th>${AFN[k]}${z.length?`<br><span class="mut">${z.map(e=>e.join('')).join(' ')}</span>`:''}</th><td class="num">${a}</td>${[...s].map(x=>`<td class="num">${x=='-'?'<span class="mut">–</span>':x}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
   else if(d.ng){h=tiles([['強靭度',d.po??0],['物理カット',d.ng[0]+'%'],['重量',wt(d.wt??0)]])+pc('カット率(%)',kv(['標準','打撃','斬撃','刺突','魔力','炎','雷','聖'].map((n,i)=>[n,d.ng[i]])))+(d.rs?pc('耐性',kv([['免疫(毒・腐敗)',d.rs[0]],['頑健(出血・冷気)',d.rs[1]],['正気(睡眠・発狂)',d.rs[2]],['抗死(死)',d.rs[3]]])):'')+pc('そのほか',kv([['売値',money(d.sell)]]));
     const se=D.filter(x=>x!=d&&x.ng&&x.se===d.se);if(se.length)h+=pc('同じ一式の防具','<p>'+se.map(x=>link(x.id)).join('、')+'</p>')}
   else if(d.k=='戦灰')h=pc('戦灰の情報',kv([['戦技',d.sk?.map(s=>esc(SK[s[0]].n)).join('、')],['消費FP',d.fp!=null?fpT(d.fp):null],['付けられる変質',d.aa],['付けられる武器',esc(d.us)]]));
@@ -201,14 +203,30 @@ function perf(d){
   else h=pc('基本の情報',kv([['重量',d.wt!=null?wt(d.wt):null],['攻撃力',d.a0?d.a0.map((x,i)=>x?ATN[i]+' '+x:'').filter(Boolean).join('、'):null],['所持できる数',d.carry],['保管できる数',d.store],['買値',money(d.buy)],['売値',money(d.sell)],['種類',esc(d.k)]]));
   return h+`<p class="mut">${LANG=='en'?'日本語名: '+esc(d.j):'英語名: '+esc(d.e)}</p>`;
 }
-const ELT={'魔力':'魔力の攻撃力が加わります。','炎':'炎の攻撃力が加わります。','雷':'雷の攻撃力が加わります。','聖':'聖の攻撃力が加わります。','毒':'たまると、しばらくHPが減り続けます。','腐敗':'たまると、毒より強くHPが減り続けます。','出血':'たまると、最大HPに応じた大きなダメージを与えます。','冷気':'たまるとダメージを与え、しばらく受けるダメージを増やします。','睡眠':'たまると眠らせます。','発狂':'たまると、褪せ人や人の姿の敵にHPとFPのダメージを与えます。','死':'たまると、褪せ人や人の姿の敵を即死させます。'};
+const ELT={'魔力':'魔力属性の攻撃力が増加する。','炎':'炎属性の攻撃力が増加する。','雷':'雷属性の攻撃力が増加する。','聖':'聖属性の攻撃力が増加する。','毒':'たまると、しばらくHPが減り続ける。','腐敗':'たまると、毒より強くHPが減り続ける。','出血':'たまると、最大HPに応じた大きなダメージを与える。','冷気':'たまるとダメージを与え、しばらく受けるダメージを増やす。','睡眠':'たまると眠らせる。','発狂':'たまると、褪せ人や人の姿の敵にHPとFPのダメージを与える。','死':'たまると、褪せ人や人の姿の敵を即死させる。'};
+// 言葉の説明。詳細の見出しや表の項目名がこの言葉と同じなら、押すと説明を出す。すべて独自に書いた文
+const GL={'攻撃力':'武器そのものの攻撃力。物理と、魔力・炎・雷・聖の属性の値を合計したもの。実際の攻撃力は、能力値に応じて上乗せされる。','重量':'装備の重さ。身に着けた装備の合計が重くなると、回避の動きが遅くなる。','強靭度':'攻撃を受けた時の、体勢の崩れにくさ。高いほど、よろめきにくい。','物理カット':'受ける物理ダメージを減らす割合。','カット率':'受けるダメージを減らす割合。攻撃の種類や属性ごとに決まっている。','ガード時のカット率':'盾や武器でガードした時に、受けるダメージを減らす割合。','ガード強度':'ガードした時の、スタミナの減りにくさ。高いほど、多くの攻撃を受け止められる。','物理':'属性を持たない攻撃。標準・打撃・斬撃・刺突の4つの種類がある。','標準':'物理攻撃の種類の一つ。偏りのない、基本の攻撃。','打撃':'物理攻撃の種類の一つ。槌などで叩く攻撃。','斬撃':'物理攻撃の種類の一つ。刀や曲剣などで斬る攻撃。','刺突':'物理攻撃の種類の一つ。槍や刺剣などで突く攻撃。','魔力':'攻撃の属性の一つ(能力値ではない)。輝石の魔術や、魔力の変質などが持つ。','炎':'攻撃の属性の一つ。炎の祈祷や、炎・炎術の変質などが持つ。','雷':'攻撃の属性の一つ。雷の祈祷や、雷の変質などが持つ。','聖':'攻撃の属性の一つ。黄金樹の祈祷や、神聖の変質などが持つ。','属性と状態異常':'属性は、魔力・炎・雷・聖の4つで、攻撃力に加わる。状態異常は、攻撃を当てるたびに蓄積し、たまりきると効果が出る。','状態異常':'毒や出血など、攻撃を当てるたびに蓄積し、たまりきると出る効果。','蓄積値':'1回の攻撃でたまる、状態異常の量。大きいほど、早く効果が出る。','毒':'状態異常の一つ。たまると、しばらくHPが減り続ける。','腐敗':'状態異常の一つ。たまると、毒より強くHPが減り続ける。','出血':'状態異常の一つ。たまると、最大HPに応じた大きなダメージを与える。','冷気':'状態異常の一つ。たまるとダメージを与え、しばらく受けるダメージを増やす。','睡眠':'状態異常の一つ。たまると眠らせる。','発狂':'状態異常の一つ。たまると、褪せ人や人の姿の敵にHPとFPのダメージを与える。','死':'状態異常の一つ。たまると、褪せ人や人の姿の敵を即死させる。','免疫':'毒と腐敗へのかかりにくさ。','頑健':'出血と冷気へのかかりにくさ。','正気':'睡眠と発狂へのかかりにくさ。','抗死':'即死(死の状態異常)へのかかりにくさ。','必要':'武器や術を正しく使うのに必要な能力値。筋=筋力、技=技量、知=知力、信=信仰、神=神秘。','補正':'能力値を上げた時の、攻撃力の伸びやすさ。Sが最も大きく、A、B、C、D、Eの順に小さくなる。','致命':'背後からの一撃や、体勢を崩した敵への一撃の強さ。100が標準で、大きいほど強い。','戦技':'武器に付いている特別な技。多くはFPを使う。','戦技の消費FP':'戦技を1回使うのに必要なFP。','消費FP':'使うのに必要なFP。','消費HP':'使うのに必要なHP。','消費スタミナ':'使う時に減るスタミナ。','記憶スロット':'魔術や祈祷を覚える枠。この数だけ枠を使う。','付けられる変質':'この戦灰を付けた時に選べる変質。','変質':'武器の性質を変えること。戦灰を付ける時に選び、攻撃力の属性や能力補正が変わる。','最初から持つ素性':'素性は、ゲームを始める時に選ぶ主人公の生い立ち。最初の能力値と装備が決まる。','落とす率':'敵を倒した時に落とす確率。発見力を上げると、落としやすくなる。','変質:重厚':'筋力の補正が高くなる変質。','変質:鋭利':'技量の補正が高くなる変質。','変質:上質':'筋力と技量の補正が高くなる変質。','変質:炎':'炎属性が付き、筋力の補正が高くなる変質。','変質:炎術':'炎属性が付き、信仰の補正が高くなる変質。','変質:雷':'雷属性が付き、技量の補正が高くなる変質。','変質:神聖':'聖属性が付き、信仰の補正が高くなる変質。','変質:魔力':'魔力属性が付き、知力の補正が高くなる変質。','変質:冷気':'魔力属性と冷気が付き、知力の補正も加わる変質。','変質:毒':'毒が付き、神秘の補正も加わる変質。','変質:血':'出血が付き、神秘の補正も加わる変質。','変質:神秘':'神秘の補正が高くなる変質。'};
+function terms(){
+  const seen=new Set;
+  for(const el of $$('#body :is(th,dt,h3,[data-t])')){
+    const t=[...el.childNodes].find(n=>n.nodeType==3&&n.data.trim());if(!t)continue;
+    const w=t.data.trim().replace(/\(.*$/,''),k=el.closest('[data-af]')&&el.closest('tbody')?'変質:'+w:w;
+    if(!GL[k]||seen.has(k))continue;seen.add(k);
+    const b=document.createElement('button');b.className='tm';b.dataset.term=k;b.setAttribute('aria-haspopup','dialog');b.textContent=t.data.trim();t.replaceWith(b);
+  }
+}
+function term(b){
+  const p=$('#gl'),k=b.dataset.term;$('#glt').textContent=k.replace(':','「')+(k.includes(':')?'」':'');$('#glb').textContent=GL[k];p.showPopover();
+  const r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+  p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';p.style.top=(r.bottom+8+h>innerHeight&&r.top-h-8>=8?r.top-h-8:Math.max(8,Math.min(r.bottom+8,innerHeight-h-8)))+'px';
+}
 function effect(d){
   let h='';const wk=d.w===0?'':`<a href="${wiki(d.w||d.e)}" target="_blank" rel="noopener">英語のwikiで見る</a>`;
-  if(d.fx)h+=sec(d.g=='e'?'特別な効果':'効果',fc('',`<p>${esc(d.fx).replaceAll('\n','<br>')}</p><p class="mut">内容を短くまとめた独自の要約です。${wk?'くわしい内容は、リンク先で確認してください。':''}</p>`,wk));
+  if(d.fx)h+=sec(d.g=='e'?'特別な効果':'効果',fc('',`<p>${esc(d.fx).replaceAll('\n','<br>')}</p>`,wk)+nt(`内容を短くまとめた独自の要約です。${wk?'くわしい内容は、リンク先で確認してください。':''}`));
   if(d.sk)h+=sec('戦技',d.sk.map(s=>{const g=d.k!='戦灰'&&D.find(x=>x.k=='戦灰'&&x.sk?.[0][0]==s[0]),n=D.filter(x=>x!=d&&x.k!='戦灰'&&x.sk?.some(y=>y[0]==s[0])).length;return fc(esc(SK[s[0]].n),kv([['消費FP',d.fp!=null?fpT(d.fp):null]])+`<p>${g?`${esc(g.n)}があれば、ほかの武器にも付けられます。`:d.k=='戦灰'?'武器に付けると使えるようになります。':'この武器で使える戦技です。'}</p>`,(g?`<button data-go="${g.id}">この戦技の戦灰を見る</button>`:'')+(n?`<button data-sk="${s[0]}">この戦技を使える装備を探す</button>`:''))}).join(''));
-  if(d.el)h+=sec('属性と状態異常',d.el.map(e=>fc(e[0],(STAT.includes(e[0])&&e[1]?kv([['蓄積値',e[1]]]):'')+`<p>${ELT[e[0]]||''}</p>`)).join(''));
+  if(d.el)h+=sec('属性と状態異常',d.el.map(e=>fc(STAT.includes(e[0])?e[0]:e[0]+'属性',(STAT.includes(e[0])&&e[1]?kv([['蓄積値',e[1]]]):'')+`<p>${ELT[e[0]]||''}</p>`)).join(''));
   if(d.af)h+=sec('変質',fc('戦灰による変質','<p>戦灰を付けると、属性と能力補正を変えられます。</p>','<button data-tab="perf">変質した時の数値を見る</button>'));
-  return h||fc('',d.g=='e'?'<p>特別な効果はありません。</p>':`<p>使用効果のデータはありません。${USE[d.id]?`${USE[d.id].length}件のレシピで使います。`:''}</p>`);
+  return h||nt(d.g=='e'?'特別な効果はありません。':`使用効果のデータはありません。${USE[d.id]?`${USE[d.id].length}件のレシピで使います。`:''}`);
 }
 const pct=p=>p!=null?p+'%':'<span class="mut">率不明</span>',pbar=p=>`<div class="bar"><i style="width:${p||0}%"></i></div>`;
 // 自分の入手先に加えて、交換に使う追憶や、仕立て直す前の防具の入手先も見せる
@@ -218,8 +236,8 @@ function srcTab(key,fn,none){
   const t=targets();let h='',any=0;
   for(const id of t){const l=SRC[id]?.[key]||[];if(!l.length)continue;any+=l.length;if(id!=cur.id)h+=`<h3 class="ot">${link(id)}の入手先</h3>`;h+=fn(l)}
   const wk=cur.w===0?'':`<a href="${wiki(cur.w||cur.e)}" target="_blank" rel="noopener">英語のwikiで見る</a>`;
-  return(any?h:fc('',`<p>${none}</p>`))+(cur.ori&&key=='l'?sec('最初から持つ素性',fc(cur.ori.map(esc).join('、'),'<p>この素性で始めると、最初から持っています。</p>')):'')
-    +(any||wk?sec('くわしい行き方',fc('',`<p class="mut">${any?'wikiの本文から、場所や入手方法だけを抜き出したものです。':''}${wk?'くわしい内容は、リンク先で確認してください。':''}</p>`,wk)):'');
+  return h+(cur.ori&&key=='l'?sec('最初から持つ素性',fc(cur.ori.map(esc).join('、'),'<p>この素性で始めると、最初から持っています。</p>')):'')
+    +nt((any?'wikiの本文から、場所や入手方法だけを抜き出したものです。':none)+(wk?'くわしい内容は、リンク先で確認してください。':''),wk);
 }
 const plc=(i,c='')=>`<button class="lk${c}" data-place="${i}">${esc(FI[i].n)}</button>`;
 const mark=x=>typeof x=='number'?FI[x].n:'祝福「'+x.split('|')[LANG=='en'?1:0]+'」';
@@ -242,7 +260,7 @@ function info(){
   $('#ihead').innerHTML=`${icon(cur)}<div><b>${esc(cur.n)}</b><small>${esc(cur.k)}の詳細</small></div>`;
   $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${tab==k}" tabindex="${tab==k?0:-1}" id="t-${k}" aria-controls="body"${k.length==1&&!n(k)?' class="no0"':''}>${t}${k.length==1&&n(k)?`<small>${n(k)}</small>`:''}</button>`).join('');
   $('#body').innerHTML=tab=='perf'?perf(cur):tab=='fx'?effect(cur):tab=='l'?srcTab('l',locs,'落ちている場所はデータにありません。店や敵の欄も見てください。'):tab=='q'?srcTab('q',shops,'売っている店はデータにありません。'):srcTab('m',mons,'落とす敵はデータにありません。');
-  $('#body').scrollTop=0;$('#body').setAttribute('aria-labelledby','t-'+tab);
+  terms();$('#gl').hidePopover();$('#body').scrollTop=0;$('#body').setAttribute('aria-labelledby','t-'+tab);
 }
 
 /* ツリー: 生産チェーン(材料→今の項目→作れるもの) */
@@ -261,7 +279,7 @@ const hasTree=()=>!!(cur&&chainT());
 // 段(x)と行(y)を決める。派生は先頭の子と同じ行に置いて、本筋をまっすぐに見せる
 function lay(t,first){let row=0;const N=[],w=(n,x,p)=>{const o={...n,x,p};N.push(o);const k=n.k.map(c=>w(c,x+1,o));o.y=k.length?first?k[0].y:(k[0].y+k.at(-1).y)/2:row++;return o};w(t,0,null);return N}
 function tree(){
-  const el=$('#tree'),dv=null,ch=chainT();if(!ch){el.innerHTML='<p>この項目には、レシピのつながりがありません。</p>';return}
+  const el=$('#tree'),dv=null,ch=chainT();if(!ch){el.innerHTML=nt('この項目には、レシピのつながりがありません。');return}
   const kind='c';let N;
   {const A=lay({id:cur.id,k:ch.a}),B=lay({id:cur.id,k:ch.b}),d=A[0].y-B[0].y;A.forEach(o=>o.x=-o.x);B.forEach(o=>{o.y+=d;if(o.p==B[0])o.p=A[0]});N=[...A,...B.slice(1)]}
   const x0=Math.min(...N.map(o=>o.x)),y0=Math.min(...N.map(o=>o.y));N.forEach(o=>{o.x-=x0;o.y-=y0});
@@ -347,7 +365,7 @@ function ctxTrack(){
 }
 function track(){
   const T=tl().filter(x=>I[x]),el=$('#track');
-  if(!T.length){el.innerHTML='<h2>追跡リスト</h2><p>まだ何も入っていません。素材、アイテム、装備を開いて、名前の横の目のアイコンを押すと、集めるのに向いた地域、敵、店をここに出します。</p>';return}
+  if(!T.length){el.innerHTML='<h2>追跡リスト</h2>'+nt('まだ何も入っていません。素材、アイテム、装備を開いて、名前の横の目のアイコンを押すと、集めるのに向いた地域、敵、店をここに出します。');return}
   const N=needs(),fs=recPlaces(N),none=[...N.keys()].filter(i=>!hasSrc(i)),em={},sm={};
   for(const id of N.keys()){(SRC[id]?.m||[]).forEach(x=>(em[x[0]]??=[]).push([id,x[1],x[2]]));(SRC[id]?.q||[]).forEach(x=>(sm[x[0]]??=[]).push([id,x]))}
   const E=Object.entries(em).map(([m,a])=>({m:+m,a:a.sort((x,y)=>(y[1]||0)-(x[1]||0)),v:a.reduce((s,x)=>s+.3+(x[1]||10)/100,0)})).sort((a,b)=>b.v-a.v),S=Object.entries(sm).sort((a,b)=>b[1].length-a[1].length);
@@ -455,6 +473,7 @@ document.addEventListener('click',e=>{
   else if(s.tg){Object.assign(F,{q:'',g:'',kind:s.tg,reg:'',mats:[s.of],skill:'',elem:'',sc:'',dl:''});refresh();view('list')}
   else if(s.v)view($('main').dataset.view==s.v?'mid':s.v);
   else if(b.id=='lkbtn'){if(cur)linkOpen()}else if(b.id=='lkx')$('#lk').close();else if(b.id=='lkcp')linkCopy();
+  else if(b.dataset.term)term(b);else if(b.id=='glx')$('#gl').hidePopover();
   else if(b.id=='rlbtn')$('#rl').showModal();else if(b.id=='rlx')$('#rl').close();
   else if(b.id=='srcbtn')$('#src').showModal();else if(b.id=='srcx')$('#src').close();
   else if(b.id=='dir'){F.desc=!F.desc;refresh()}
@@ -464,6 +483,7 @@ document.addEventListener('change',e=>{const i=e.target.id;if(i=='lvs')return se
   if(['dl','reg','skill','elem','sc','sort'].includes(i)){F[i]=e.target.value;if(i=='sort')F.desc=!['id','name','nm','wt','fp'].includes(F.sort);refresh()}});
 $('#scrim').addEventListener('click',()=>view('mid'));
 $('#lk').addEventListener('click',e=>{if(e.target.id=='lk')e.target.close()});$('#lko').addEventListener('change',()=>{$('#lku').value=linkNow();$('#lkm').textContent=''});$('#lku').addEventListener('focus',e=>e.target.select());
+$('#body').addEventListener('scroll',()=>$('#gl').hidePopover(),{passive:true});addEventListener('resize',()=>$('#gl').hidePopover());
 $('#rl').addEventListener('click',e=>{if(e.target.id=='rl')e.target.close()});
 $('#src').addEventListener('click',e=>{if(e.target.id=='src')e.target.close()});
 $('#q').addEventListener('input',e=>{F.q=e.target.value;filter();save()});
@@ -477,7 +497,7 @@ document.addEventListener('keydown',e=>{
     if((e.key=='ArrowRight'||e.key=='ArrowLeft')&&a.matches('.kc')){e.preventDefault();const k=a.dataset.kind[1];e.key=='ArrowRight'?KO.add(k):KO.delete(k);return kindTree()}
   }
   if(e.target.closest?.('#tabs')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const i=TABS.findIndex(t=>t[0]==tab);tab=TABS[(i+(e.key=='ArrowRight'?1:4))%5][0];info();save();$('#tabs [aria-selected=true]').focus()}
-  if(e.key=='Escape'){if(phone.matches&&!$('#src').open&&!$('#rl').open&&!$('#lk').open&&$('main').dataset.view!='mid')view('mid')}if(e.target.closest?.('#rows')&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();const i=rowOf(cur)+(e.key=='ArrowDown'?1:-1),d=shown[i];if(d){go(d.id);const b=$('#rows');if(i*52<b.scrollTop)b.scrollTop=i*52;if((i+1)*52>b.scrollTop+b.clientHeight)b.scrollTop=(i+1)*52-b.clientHeight;$('#rows').focus()}}});
+  if(e.key=='Escape'){if(phone.matches&&!$('#gl').matches(':popover-open')&&!$('#src').open&&!$('#rl').open&&!$('#lk').open&&$('main').dataset.view!='mid')view('mid')}if(e.target.closest?.('#rows')&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();const i=rowOf(cur)+(e.key=='ArrowDown'?1:-1),d=shown[i];if(d){go(d.id);const b=$('#rows');if(i*52<b.scrollTop)b.scrollTop=i*52;if((i+1)*52>b.scrollTop+b.clientHeight)b.scrollTop=(i+1)*52-b.clientHeight;$('#rows').focus()}}});
 $('#rows').addEventListener('scroll',rows,{passive:true});
 addEventListener('hashchange',()=>{const{id,o}=unlink(location.hash.slice(1));if(I[id]){if(id!=cur?.id)go(id);if(o)applyLink(o)}});
 const sizeWatch=new ResizeObserver(()=>{if(cur){wire();rows();if(!$('#tree').hidden)tree()}});sizeWatch.observe($('#mid'));sizeWatch.observe($('#rows'));
