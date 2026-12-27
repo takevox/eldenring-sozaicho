@@ -51,6 +51,10 @@ wj,we=M('ja','WeaponName'),M('en','WeaponName');wid={}
 for i in sorted(we):
     if i%10000==0 and i in wj: wid.setdefault(norm(we[i]),i)
 wp={int(r['Row ID']):r for r in rows('EquipParamWeapon')};wfx=M('ja','WeaponEffect')
+RF={int(r['Row ID']):r for r in rows('ReinforceParamWeapon')};MT={int(r['Row ID']):r for r in rows('EquipMtrlSetParam')}
+def up_check(p,l,want): # 画面は「1段階目2個、2段階目4個、3段階目6個」のように段階を分ける。元データがそのとおりか確かめる
+    f=RF[int(p['reinforceTypeId'])+l];x=MT[int(p['materialSetId'])+int(f['materialSetId'])];assert int(x['itemNum01'])==want,(p['Row ID'],l,x['itemNum01'],want)
+    return round(int(p['reinforcePrice'])*float(f['reinforcePriceRate']))
 wfe={norm(v):wfx.get(k) for k,v in M('en','WeaponEffect').items()}
 TIER=reg.get('scalingTiers') or [[1.75,'S'],[1.4,'A'],[.9,'B'],[.6,'C'],[.25,'D'],[.01,'E']]
 let=lambda v:next((l for a,l in TIER if v>=a),'-')
@@ -110,6 +114,8 @@ for name,v in byN.items():
     if fx:o['fx']='\n'.join(dict.fromkeys(fx))
     if mx==25:o['R']=[{'t':'最大まで強化','m':[['g%d'%(10100+j),12] for j in range(8)]+[['g10140',1]]}]
     elif mx==10:o['R']=[{'t':'最大まで強化','som':1,'m':[]}]
+    if mx: o['al']=[sum(at_lv(w,l)[0]) for l in range(mx+1)] # 段階ごとの攻撃力
+    if mx and p: o['rc']=[up_check(p,l,1 if mx==10 or l==25 else [6,2,4][l%3]) for l in range(1,mx+1)] # 段階ごとのルーン(DLCの分は元データにない)
     d=add('w%d'%i,wj[i],we[i],'e',WT[w['weaponType']],t,**o)
     if name in TPW: d['dl']=2
     elif w.get('dlc'): d['dl']=1
@@ -234,13 +240,13 @@ for i in sorted(gj):
         o['fp']=clean(b.get('fp_cost')) or (r and r['consumeMP'] not in('0','-1') and r['consumeMP']) or None;o['hp']=num(b.get('hp_cost')) or (r and int(r['consumeHP'])>0 and int(r['consumeHP'])) or None
         gh=None
         if r and r['reinforceMaterialId']!='-1':
-            tot=Counter();j=i
+            tot=Counter();j=i;rc=[]
             while j in G_ and G_[j]['reinforceGoodsId'] not in('-1','0') and len(tot)<30:
                 x=MS.get(int(G_[j]['reinforceMaterialId']))
-                if x: tot['g'+x['materialId01']]+=int(x['itemNum01'])
+                if x: tot['g'+x['materialId01']]+=int(x['itemNum01']);assert x['itemNum01']=='1';rc.append(int(G_[j]['reinforcePrice']))
                 j=int(G_[j]['reinforceGoodsId'])
                 if j-i>10: break
-            if tot:o['R']=[{'t':'最大まで強化','m':[list(x) for x in tot.items()]}]
+            if tot:o['R']=[{'t':'最大まで強化','m':[list(x) for x in tot.items()]}];o['rc']=rc
         elif t: o['gl_']='Ghost' if re.search(r'Ghost Glovewort',W[t]) else 'Grave' if 'Grave Glovewort' in W[t] else None
     else:
         if r and g!='s': o['carry']=int(r['maxNum']);o['store']=int(r['maxRepositoryNum'])

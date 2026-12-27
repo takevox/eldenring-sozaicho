@@ -9,7 +9,7 @@ const IC={"短剣":"M5 19l5-5M8 11l5 5M10 13l9-9 1-1-1 5-8 7","直剣":"M5 19l3-
 const KG=[['w','近接武器','#a8502f','短剣 直剣 大剣 特大剣 刺剣 重刺剣 曲剣 大曲剣 刀 両刃剣 斧 大斧 槌 大槌 フレイル 槍 大槍 斧槍 鎌 鞭 拳 爪 特大武器 逆手剣 調香瓶 獣爪 投擲剣 軽大剣 大刀 刺突盾 格闘'],['b','弓・クロスボウ','#7d6842','小弓 弓 大弓 クロスボウ バリスタ'],['c','杖・聖印・松明','#5267b5','杖 聖印 松明'],['d','盾','#5d6f7d','小盾 中盾 大盾'],['a','防具','#7d57ad','頭防具 胴防具 腕防具 脚防具'],['o','タリスマン・戦灰','#2f7d7b','タリスマン 戦灰'],['s','術と遺灰','#3a72b8','魔術 祈祷 遺灰'],['u','強化の素材','#8a5a2c','鍛石 喪色の鍛石 すずらん 聖杯瓶の強化 影の地の加護'],['m','製作の素材','#3f7d4c','植物・虫の素材 獣・生き物の素材 石・その他の素材 製作の容器'],['i','使う道具','#66752f','薬・食べ物 壺 香薬 投擲道具 特殊な攻撃道具 脂 補助の道具 結晶雫 矢 大矢 ボルト 大ボルト ルーン 追憶 マルチプレイの道具'],['k','貴重品','#8a4a7a','重要アイテム 大ルーン 鍵・割符 イベントの品 製法書 スクロール・祈祷書 鈴玉 地図 手紙・文書']].map(([k,n,c,l])=>[k,n,l.split(' '),c]);
 const KC={};KG.forEach(g=>g[2].forEach(k=>KC[k]=g[3]));
 const icon=d=>`<span class="ic" style="--c:${KC[d.k]||'#66716f'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[d.k]||'M12 3l9 9-9 9-9-9z'}"/></svg></span>`;
-let D,I={},SRC={},SK,MO,QU,FI,REG,PT,ND,USE={},shown=[],cur=null,rec=0,useK='',useN=40,tab='perf';
+let D,I={},SRC={},SK,MO,QU,FI,REG,PT,ND,USE={},shown=[],cur=null,rec=0,LV={},useK='',useN=40,tab='perf';
 let mp={r:0,p:-1,ctx:null}; // r=地域, p=場所, ctx=色分けの元
 const F={q:'',qn:true,qm:false,g:'',kind:'',reg:'',mats:[],skill:'',elem:'',sc:'',dl:'',sort:'id',desc:false};
 // 収録(本編・DLC・追加装備)は、作品を分けずに絞り込みの条件として扱う
@@ -135,16 +135,21 @@ const hasSrc=id=>['l','m','q'].some(k=>SRC[id]?.[k]?.length),haveSrc=id=>['l','q
 const RT={'製作':['製作に必要な素材','製作'],'最大まで強化':['最大まで強化する素材','強化'],'追憶と交換':['交換に必要なもの','交換'],'仕立て直し':['仕立て直す前の防具','仕立て直し']};
 const need=(id,n,s)=>`<button data-go="${id}">${icon(I[id])}<span><b>${esc(I[id].n)}</b><small>${gb(I[id])}${esc(s||I[id].k)}</small></span><em>${n?'×'+n:''}</em></button>`;
 const useT=(d,u)=>{const r=I[u].R.find(r=>r.m.some(m=>m[0]==d.id));return r?` <b>×${r.m.find(m=>m[0]==d.id)[1]}</b>`:` <small>${I[u].R[0].b==d.id?'作り方が載っている':'容器に使う'}</small>`};
+// 強化の段階。LV は項目ごとに選んでいる段階(なし=最大までの合計)。steps は [素材,個数] を＋1から順に並べたもの。12個の鍛石は、2個、4個、6個の3段階に分かれる
+const steps=r=>r.m.flatMap(([id,n])=>n==12?[[id,2],[id,4],[id,6]]:[[id,n]]);
+const lvN=(d,l)=>[d.rc?.[l-1]?d.rc[l-1].toLocaleString()+'ルーン':'',d.al?`攻撃力 ${d.al[l-1]}→${d.al[l]}`:''].filter(Boolean).join('・');
+function lvPick(d,S,l){return`<div class="lv"><label for="lvs">強化の段階</label><button data-lv="${l-1}" id="lvp" aria-label="前の段階" ${l?'':'disabled'}>−</button><select id="lvs"><option value="0">最大までの合計(＋${S.length})</option>${S.map((_,i)=>`<option value="${i+1}"${i+1==l?' selected':''}>＋${i+1}にする</option>`).join('')}</select><button data-lv="${l+1}" id="lvn" aria-label="次の段階" ${l<S.length?'':'disabled'}>＋</button></div>`}
+function setLv(l,f){LV[cur.id]=l;recipe();const x=f&&$('#'+f);if(x)(x.disabled?$('#lvs'):x).focus({preventScroll:true})}
 function recipe(){
   const d=cur,R=d.R||[],r=R[rec]||null,use=USE[d.id]||[];
-  const ks=[...new Set(use.map(u=>I[u].k))],ul=use.filter(u=>!useK||I[u].k==useK),up=r?.t=='最大まで強化';
+  const ks=[...new Set(use.map(u=>I[u].k))],ul=use.filter(u=>!useK||I[u].k==useK),up=r?.t=='最大まで強化',S=up?steps(r):[],l=up?LV[d.id]||0:0,ms=l?[S[l-1]]:r?.m;
   $('#recipe').innerHTML=`<svg id="wire" aria-hidden="true"></svg>
-  <div class="top"><h3>${r?RT[r.t][0]:'レシピなし'}</h3><div class="nodes" id="up">${r?r.m.map(m=>node(m[0],` <b>×${m[1]}</b>`)).join(''):''}</div></div>
-  <article class="card" id="card"><header>${icon(d)}<h2>${esc(d.n)}</h2>${fbtn(d)}${tbtn(d)}</header>
+  <div class="top"><h3>${l?`＋${l}にする素材`:r?RT[r.t][0]:'レシピなし'}</h3><div class="nodes" id="up">${r?ms.map(m=>node(m[0],` <b>×${m[1]}</b>`)).join(''):''}</div></div>
+  <article class="card" id="card"><header>${icon(d)}<h2>${esc(d.n)}${l?` ＋${l}`:''}</h2>${fbtn(d)}${tbtn(d)}</header>
   <dl class="spec"><div><dt>種類</dt><dd>${esc(d.k)}</dd></div><div>${d.wt!=null?`<dt>重量</dt><dd>${wt(d.wt)}</dd>`:d.fp?`<dt>消費FP</dt><dd>${fp0(d)??'—'}</dd>`:`<dt>所持数</dt><dd>${d.carry||'—'}</dd>`}</div><div><dt>収録</dt><dd${d.dl?' class="gr"':''}>${dlN(d)}</dd></div></dl>
   ${d.ori?`<p class="unl"><span>最初から持つ素性</span><b>${d.ori.map(esc).join('、')}</b></p>`:''}${whyRow(d)}${d.x?'<p class="unl"><span>補足</span>日本語名が元データにないため、英語名で表示しています。</p>':''}
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${RT[x.t][1]}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
-  ${r?`<section class="need"><h4>${RT[r.t][0]}<span>${r.m.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${r.m.map(m=>need(...m)).join('')}</section>${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${up?`<p class="mut">${d.k=='遺灰'?'＋10まで':`＋${d.mx}まで`}上げる時の合計です。ほかにルーンが必要です。</p>`:r.rn?`<p class="mut">交換には${r.rn.toLocaleString()}ルーンも必要です。</p>`:r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
+  ${up?lvPick(d,S,l):''}${r?`<section class="need"><h4>${l?`＋${l-1}から＋${l}にする素材`:RT[r.t][0]}<span>${ms.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${ms.map(m=>need(...m)).join('')}</section>${r.b||r.v?`<section class="need"><h4>先に必要なもの</h4>${r.b?need(r.b,0,'作り方が載っている製法書'):''}${r.v?need(r.v,0,'中身を使うと戻ってくる容器'):''}</section>`:''}${l?`<p class="mut">${lvN(d,l)}${d.rc?'':(d.al?'。':'')+'ルーンの数は元データにありません。'}</p>`:up?`<p class="mut">＋${S.length}まで上げる時の合計です。${d.rc?`ほかに${d.rc.reduce((a,b)=>a+b,0).toLocaleString()}ルーンが必要です。`:'ほかにルーンが必要です。'}</p><section class="need stp"><h4>段階ごとの素材<span>押すと、その段階だけを表示</span></h4>${S.map(([id,n],i)=>`<button data-lv="${i+1}"><b>＋${i+1}</b><span>${esc(I[id].n)}<small>${lvN(d,i+1)}</small></span><em>×${n}</em></button>`).join('')}</section>`:r.rn?`<p class="mut">交換には${r.rn.toLocaleString()}ルーンも必要です。</p>`:r.t=='仕立て直し'?'<p class="mut">祝福や鍛冶師のもとで仕立て直すと、この見た目と性能に変わります。</p>':''}`
     :`<p>${esc(noRecipe(d))}</p>`}
   <div class="act">${haveSrc(d.id)?`<button data-tab="${haveSrc(d.id)}">入手先を見る</button>`:''}${use.length?`<button data-mat="${d.id}">一覧をこの素材で絞り込む</button>`:''}${subjects().length?'<button data-m="map">マップで見る</button>':''}</div></article>
   ${use.length?`<div class="below"><h3>これを使うもの ${use.length}件</h3><div class="filt" ${ks.length<2?'hidden':''}><button data-uk="" aria-pressed="${!useK}">すべて</button>${ks.map(k=>`<button data-uk="${esc(k)}" aria-pressed="${k==useK}">${esc(k)} ${use.filter(u=>I[u].k==k).length}</button>`).join('')}</div><div class="nodes" id="down">${ul.slice(0,useN).map(u=>node(u,useT(d,u))).join('')}</div>${ul.length>useN?`<button class="more" data-more>さらに表示(残り ${ul.length-useN}件)</button>`:''}</div>`:'<div class="below"><h3>これを使うレシピはデータにありません</h3></div>'}`;
@@ -372,7 +377,7 @@ function show(id){const onMap=!$('#map').hidden,onTree=!$('#tree').hidden,r=mp.r
   rows();save()}
 function go(id){if(!I[id])return;id=I[id].id;show(id);if(unlink(location.hash.slice(1)).id!=id)location.hash=id}
 /* 画面を固定したリンク。#項目--目印-目印… の形で、英数字とハイフンだけを使う(ページの外の住所欄に渡せる文字がこれだけのため)
-   v中央の表示(r,t,m,k) n製法 f地域 a場所 c色分けの元 d詳細のタブ(vは評価) l表記 oスマホで詳細を開く
+   v中央の表示(r,t,m,k) n製法 u強化の段階 f地域 a場所 c色分けの元 d詳細のタブ(vは評価) l表記 oスマホで詳細を開く
    場所と敵は、データを作り直しても変わらないように、英語名から作った短い記号で表す。リンクから来た設定は、開いた人の保存内容(表記)を書き換えない */
 const PAGE=/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/XBzqyCzLV2ca3tWdHr7aJj', // GitHub Pagesに置いた時は、そこのアドレスを使う
   MV={r:'recipe',t:'tree',m:'map',k:'track'};
@@ -380,16 +385,17 @@ const hid=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16
 const byH=(a,h)=>a.findIndex(x=>hid(x.e)==h);
 function unlink(h){const[a,b='']=h.split('--'),o={};b.split('-').forEach(x=>{if(x)o[x[0]]=x.slice(1)});return{id:I[a]?.id||a,o:b?o:null}}
 const modeNow=()=>$('#mode [aria-pressed=true]').dataset.m;
+const lvNow=()=>cur.R?.[rec]?.t=='最大まで強化'&&LV[cur.id]||0;
 function linkNow(){
   const m=modeNow(),c=mp.ctx,t=['v'+Object.keys(MV).find(k=>MV[k]==m)];
-  if(rec)t.push('n'+rec);
+  if(rec)t.push('n'+rec);if(m=='recipe'&&lvNow())t.push('u'+lvNow());
   if(m=='map'){t.push('f'+hid(REG[mp.r].e));if(mp.p>=0)t.push('a'+hid(FI[mp.p].e));if(c?.kind=='mon')t.push('cm'+hid(MO[c.ref].e));else if(c?.kind=='gather')t.push('cg'+c.ref)}
   t.push('d'+(rvOn?'v':tab[0]=='f'?'e':tab[0]));t.push('l'+LANG[0]);if($('#lko').checked)t.push('o');
   return PAGE+'#'+cur.id+'--'+t.join('-');
 }
 function linkOpen(){
   const m=modeNow(),c=mp.ctx;$('#lko').checked=false;$('#lkm').textContent='';$('#lkcp').textContent='コピー';
-  $('#lkl').innerHTML=[['項目',cur.n],['中央',$(`#mode [data-m=${m}]`).textContent+(m=='map'?`(${REG[mp.r].n}${mp.p>=0?'の'+FI[mp.p].n:''}${c&&c.kind!='track'?'、'+c.t:''})`:'')],['詳細',rvOn?'評価':TABS.find(t=>t[0]==tab)[1]],['名前の表記',LANG=='en'?'English':'日本語']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  $('#lkl').innerHTML=[['項目',cur.n],['中央',$(`#mode [data-m=${m}]`).textContent+(m=='recipe'&&lvNow()?`(＋${lvNow()}の強化)`:'')+(m=='map'?`(${REG[mp.r].n}${mp.p>=0?'の'+FI[mp.p].n:''}${c&&c.kind!='track'?'、'+c.t:''})`:'')],['詳細',rvOn?'評価':TABS.find(t=>t[0]==tab)[1]],['名前の表記',LANG=='en'?'English':'日本語']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
 
   $('#lkn').textContent=(m=='track'||m=='map'&&c?.kind=='track'?'追跡リストの中身はリンクに入りません。開いた人のリストが表示されます。':'')+'一覧の検索や絞り込みは、リンクに入りません。';
   $('#lku').value=linkNow();$('#lk').showModal();$('#lkcp').focus();
@@ -399,7 +405,7 @@ async function linkCopy(){
 }
 function applyLink(o){
   if(o.l&&{j:'ja',e:'en'}[o.l]&&{j:'ja',e:'en'}[o.l]!=LANG)setLang({j:'ja',e:'en'}[o.l],false);
-  if(cur.R?.[+o.n])rec=+o.n;
+  if(cur.R?.[+o.n])rec=+o.n;{const r=cur.R?.[rec];LV[cur.id]=r?.t=='最大まで強化'&&steps(r)[o.u-1]?+o.u:0}
   const T={p:'perf',e:'fx',l:'l',q:'q',m:'m'};rvOn=o.d=='v';if(T[o.d])tab=T[o.d];recipe();info();
   const m=MV[o.v]||'recipe';
   if(m=='map'){
@@ -428,6 +434,7 @@ document.addEventListener('click',e=>{
   else if(s.mat){if(!F.mats.includes(s.mat))F.mats.push(s.mat);F.g='';F.kind='';F.q='';refresh();view('list')}
   else if(b.id=='qn'||b.id=='qm'){const o=b.id=='qn'?'qm':'qn';F[b.id]=!F[b.id];if(!F[b.id])F[o]=true;refresh()} // 両方OFFだと何も探せないので、もう一方をONにする
   else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',reg:'',mats:[],skill:s.sk,elem:'',sc:'',dl:''});refresh();view('list')}
+  else if(s.lv!=null)setLv(+s.lv,b.id);
   else if(s.rec){rec=+s.rec;recipe();info()}
   else if('uk'in s){useK=s.uk;useN=40;recipe()}
   else if('more'in s){useN+=80;recipe()}
@@ -449,7 +456,7 @@ document.addEventListener('click',e=>{
   else if(b.id=='dir'){F.desc=!F.desc;refresh()}
   else if(b.id=='clear'||b.id=='clear2'){noCond();refresh();$('#flt summary').focus()}
 });
-document.addEventListener('change',e=>{const i=e.target.id;
+document.addEventListener('change',e=>{const i=e.target.id;if(i=='lvs')return setLv(+e.target.value,'lvs');
   if(['dl','reg','skill','elem','sc','sort'].includes(i)){F[i]=e.target.value;if(i=='sort')F.desc=!['id','name','nm','wt','fp'].includes(F.sort);refresh()}});
 $('#scrim').addEventListener('click',()=>view('mid'));
 $('#rlq').addEventListener('input',revList);$('#rlk').addEventListener('change',revList);
